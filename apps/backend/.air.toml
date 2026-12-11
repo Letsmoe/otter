@@ -2,7 +2,9 @@ root = "."
 tmp_dir = "tmp"
 
 [build]
-  cmd = "go build -buildvcs=false -o ./tmp/server ./cmd/server/"
+  # Bakes in the built-in TMDB key like the Android and Docker builds; process-compose
+  # passes TMDB_API_KEY from the repo root's .env. Empty when unset.
+  cmd = "go build -buildvcs=false -ldflags \"-X github.com/Letsmoe/otter/internal/settings.DefaultTMDBApiKey=$TMDB_API_KEY\" -o ./tmp/server ./cmd/server/"
   bin = "./tmp/server"
   include_ext = ["go"]
   exclude_dir = ["tmp", "vendor", "web", "plugins"]
