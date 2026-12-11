@@ -1,8 +1,10 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
+	import { page as routePage } from '$app/stores';
+	import SegmentedBar from './SegmentedBar.svelte';
+	import { browsePath } from '$lib/browse';
 	import MediaCard from './MediaCard.svelte';
-	import FocusList from './FocusList.svelte';
 	import FocusGrid from './FocusGrid.svelte';
 	import { sidebarFocus } from '$lib/stores/focus';
 	import {
@@ -23,13 +25,21 @@
 
 	const GRID_CLASS = 'grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5';
 
-	// The browse API filters by genre only; the bar keeps the pill layout.
-	type FilterKey = 'genre';
-	const FILTER_KEYS: FilterKey[] = ['genre'];
-	const ALL_GENRES_LABEL = 'All genres';
+	const ALL_GENRES_LABEL = 'All';
+	const KIND_OPTIONS: { value: MediaKind; label: string }[] = [
+		{ value: 'movie', label: 'Movies' },
+		{ value: 'series', label: 'TV Shows' }
+	];
+
+	function genreFromUrl(url: URL): string {
+		const value = url.searchParams.get('genre');
+		if (!value) return '';
+		return value;
+	}
 
 	let genres = $state<string[]>([]);
-	let genre = $state('');
+	// The chosen genre lives in the URL so a browse view can be linked and reloaded.
+	let genre = $derived(genreFromUrl($routePage.url));
 
 	let items = $state<RailItem[]>([]);
 	let page = $state(0);
@@ -38,10 +48,7 @@
 	let done = $state(false);
 	let sentinel = $state<HTMLElement | null>(null);
 
-	// Which filter overlay is open (null = none).
-	let openFilter = $state<FilterKey | null>(null);
-	let filterListRef = $state<{ focus: () => void; focusFirst: () => void }>();
-	let optionsListRef = $state<{ focus: () => void; focusFirst: () => void }>();
+	let chipBar = $state<HTMLElement | null>(null);
 	let gridRef = $state<{ focus: () => void; focusFirst: () => void }>();
 
 	onMount(() => {
@@ -97,104 +104,59 @@
 	let sidebarWasOpen = false;
 	$effect(() => {
 		const open = $sidebarFocus.open;
-		if (sidebarWasOpen && !open && !openFilter) {
+		if (sidebarWasOpen && !open) {
 			queueMicrotask(() => gridRef?.focus());
 		}
 		sidebarWasOpen = open;
 	});
 
-	function pillLabel(): string {
-		if (genre) return genre;
-		return ALL_GENRES_LABEL;
+	function heading(): string {
+		if (!genre) return title;
+		return `${title} · ${genre}`;
 	}
 
-	type Option = { value: string; label: string };
-	function genreOptions(): Option[] {
-		const options = genres.map((name) => ({ value: name, label: name }));
-		return [{ value: '', label: ALL_GENRES_LABEL }, ...options];
+	function chipClass(chipGenre: string): string {
+		if (chipGenre === genre) return 'bg-base-content text-base-100';
+		return 'bg-base-200 text-base-content/80 hover:bg-base-content/20';
 	}
 
-	function openFilterOverlay(key: FilterKey) {
-		openFilter = key;
-		queueMicrotask(() => optionsListRef?.focusFirst());
+	function selectGenre(chipGenre: string) {
+		goto(browsePath(kind, chipGenre), { replaceState: true, keepFocus: true });
 	}
 
-	function closeFilter() {
-		openFilter = null;
-		queueMicrotask(() => filterListRef?.focus());
+	function selectKind(chosen: MediaKind) {
+		goto(browsePath(chosen, genre));
 	}
 
-	function applyOption(value: string) {
-		genre = value;
-		closeFilter();
-	}
-
-	function onBarEdge(direction: 'left' | 'right' | 'up' | 'down') {
-		if (direction === 'left') sidebarFocus.openSidebar();
-		else if (direction === 'down') gridRef?.focusFirst();
-	}
-
-	function onOptionsEdge(direction: 'left' | 'right' | 'up' | 'down') {
-		if (direction === 'left' || direction === 'up') closeFilter();
+	function focusChips() {
+		chipBar?.querySelector('button')?.focus();
 	}
 
 	function onGridEdge(direction: 'left' | 'right' | 'up' | 'down') {
 		if (direction === 'left') sidebarFocus.openSidebar();
-		else if (direction === 'up') filterListRef?.focus();
+		else if (direction === 'up') focusChips();
 		else if (direction === 'down') loadMore();
 	}
 </script>
 
 <div class="flex flex-col gap-6">
 	<div class="flex flex-wrap items-center justify-between gap-4">
-		<h1 class="text-3xl font-bold">{title}</h1>
-
-		<FocusList
-			bind:this={filterListRef}
-			items={FILTER_KEYS}
-			orientation="horizontal"
-			ariaLabel="Filters"
-			onselect={(key) => openFilterOverlay(key)}
-			onedge={onBarEdge}
-		>
-			{#snippet item(_key, _index, focused)}
-				<div
-					class="flex h-9 items-center rounded-lg px-4 text-sm font-medium {focused
-						? 'bg-white text-black'
-						: 'bg-base-200 text-base-content/80'}"
-				>
-					{pillLabel()}
-				</div>
-			{/snippet}
-		</FocusList>
+		<h1 class="text-3xl font-bold">{heading()}</h1>
+		<SegmentedBar options={KIND_OPTIONS} selected={kind} onselect={selectKind} />
 	</div>
 
-	{#if openFilter}
-		<!-- svelte-ignore a11y_no_static_element_interactions -->
-		<div class="bg-base-200 flex flex-col gap-3 rounded-xl p-4">
-			<div class="max-h-72 overflow-y-auto">
-				<FocusList
-					bind:this={optionsListRef}
-					items={genreOptions()}
-					orientation="vertical"
-					ariaLabel="Options"
-					onselect={(option) => applyOption(option.value)}
-					onedge={onOptionsEdge}
-				>
-					{#snippet item(option, _index, focused)}
-						<div
-							class="flex h-9 items-center gap-2 rounded-lg px-3 text-sm {focused
-								? 'bg-white text-black'
-								: 'text-base-content/80'}"
-						>
-							{#if genre === option.value}<span>✓</span>{/if}
-							{option.label}
-						</div>
-					{/snippet}
-				</FocusList>
-			</div>
-		</div>
-	{/if}
+	<div bind:this={chipBar} class="flex flex-wrap gap-2" role="group" aria-label="Genres">
+		{#each ['', ...genres] as chipGenre (chipGenre)}
+			<button
+				type="button"
+				aria-pressed={chipGenre === genre}
+				class="rounded-full px-4 py-1.5 text-sm font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-white {chipClass(chipGenre)}"
+				onclick={() => selectGenre(chipGenre)}
+			>
+				{chipGenre || ALL_GENRES_LABEL}
+			</button>
+		{/each}
+	</div>
 
 	{#if items.length === 0 && !loading}
 		<div class="flex flex-col items-center gap-3 py-24 text-center">

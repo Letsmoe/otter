@@ -25,7 +25,8 @@
     "./captions": "./src/captions.ts",
     "./subtitles": "./src/subtitles.ts",
     "./captionStyle": "./src/captionStyle.ts",
-    "./searchFilters": "./src/searchFilters.ts"
+    "./searchFilters": "./src/searchFilters.ts",
+    "./catalog": "./src/catalog.ts"
   },
   "dependencies": {
     "@letsmoe/otter-sdk": "workspace:*",

@@ -2,8 +2,9 @@
 	// A normalized poster card. Pages build CardItem from whatever query shape
 	// they have (movie, series, …) so this component stays source-agnostic.
 	import type { CardItem } from '@letsmoe/otter-app/discovery';
+	import CardPreview from './CardPreview.svelte';
 	interface Props {
-		item: CardItem;
+		item: CardItem & { overview?: string | null; year?: number | null; mediaType?: string };
 		onclick: () => void;
 	}
 
@@ -30,6 +31,7 @@
 				<span class="text-5xl opacity-10">🎬</span>
 			</div>
 		{/if}
+		<CardPreview {item} />
 	</div>
 	<div class="px-0.5">
 		<p class="line-clamp-1 text-sm font-medium">{item.title}</p>

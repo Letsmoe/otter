@@ -4,6 +4,8 @@
 	import SkipForwardIcon from 'phosphor-svelte/lib/SkipForwardIcon';
 	import StreamList from '$lib/components/StreamList.svelte';
 	import FocusList from '$lib/components/FocusList.svelte';
+	import { titleRailSeeAll } from '$lib/browse';
+	import GenreLinks from '$lib/components/GenreLinks.svelte';
 	import MediaRail from '$lib/components/MediaRail.svelte';
 	import DownloadButton from '$lib/components/downloads/DownloadButton.svelte';
 	import PlayButton from '$lib/components/title/PlayButton.svelte';
@@ -384,6 +386,8 @@
 					{/if}
 				</div>
 
+				<GenreLinks genres={s.genres} kind="series" />
+
 				{#if s.overview}
 					<p class="text-base-content/75 max-w-2xl text-sm leading-relaxed">{s.overview}</p>
 				{/if}
@@ -625,6 +629,7 @@
 				bind:this={refs[`rail:${rail.key}`]}
 				title={rail.title}
 				items={rail.items}
+				seeAll={titleRailSeeAll(rail.key, s.genres, 'series')}
 				onselect={openRelated}
 				onedge={(direction) => move(`rail:${rail.key}`, direction)}
 			/>

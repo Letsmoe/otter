@@ -3,6 +3,8 @@
 	import PlayIcon from 'phosphor-svelte/lib/PlayIcon';
 	import StreamList from '$lib/components/StreamList.svelte';
 	import FocusList from '$lib/components/FocusList.svelte';
+	import { titleRailSeeAll } from '$lib/browse';
+	import GenreLinks from '$lib/components/GenreLinks.svelte';
 	import MediaRail from '$lib/components/MediaRail.svelte';
 	import VideoPlayer from '$lib/components/VideoPlayer.svelte';
 	import TitleBackdrop from '$lib/components/title/TitleBackdrop.svelte';
@@ -190,6 +192,8 @@
 					{/if}
 				</div>
 
+				<GenreLinks genres={m.genres} kind="movie" />
+
 				{#if m.overview}
 					<p class="text-base-content/75 max-w-6xl text-base leading-relaxed">{m.overview}</p>
 				{/if}
@@ -312,6 +316,7 @@
 				bind:this={refs[`rail:${rail.key}`]}
 				title={rail.title}
 				items={rail.items}
+				seeAll={titleRailSeeAll(rail.key, m.genres, 'movie')}
 				onselect={openRelated}
 				onedge={(direction) => move(`rail:${rail.key}`, direction)}
 			/>

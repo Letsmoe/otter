@@ -2,6 +2,7 @@
 	import { goto } from '$app/navigation';
 	import ArrowRightIcon from 'phosphor-svelte/lib/ArrowRightIcon';
 	import FocusList from './FocusList.svelte';
+	import CardPreview from './CardPreview.svelte';
 	import { sidebarFocus } from '$lib/stores/focus';
 	import type { RailItem } from '@letsmoe/otter-app/discovery';
 
@@ -144,6 +145,14 @@
 								<div class="flex h-full w-full items-center justify-center">
 									<span class="text-5xl opacity-10">🎬</span>
 								</div>
+							{/if}
+							<CardPreview item={entry} />
+							{#if entry.badge}
+								<span
+									class="absolute top-2 left-2 rounded-md bg-black/75 px-2 py-0.5 text-[11px] font-semibold"
+								>
+									{entry.badge}
+								</span>
 							{/if}
 						</div>
 						<p class="text-base-content line-clamp-1 text-sm font-medium">{entry.title}</p>

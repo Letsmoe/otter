@@ -3,11 +3,52 @@
 	import FocusList from '$lib/components/FocusList.svelte';
 	import { sidebarFocus } from '$lib/stores/focus';
 	import { posterUrl } from '@letsmoe/otter-app/tmdb';
-	import { detailPath, type RailItem } from '@letsmoe/otter-app/discovery';
+	import { detailPath, onlyKind, type MediaKind, type RailItem } from '@letsmoe/otter-app/discovery';
+	import { fetchCoStars, fetchPersonPicks, type CoStarCard } from '@letsmoe/otter-app/catalog';
+	import { activeProfile } from '@letsmoe/otter-app/profile';
+	import SegmentedBar from '$lib/components/SegmentedBar.svelte';
+	import MediaRail from '$lib/components/MediaRail.svelte';
+	import ActorRail from '$lib/components/ActorRail.svelte';
+
+	type TypeFilter = 'all' | MediaKind;
+
+	const TYPE_OPTIONS: { value: TypeFilter; label: string }[] = [
+		{ value: 'all', label: 'All' },
+		{ value: 'movie', label: 'Movies' },
+		{ value: 'series', label: 'TV Shows' }
+	];
 
 	let { data } = $props();
 	let person = $derived(data.person);
-	let filmography = $derived(person?.filmography ?? []);
+	let typeFilter = $state<TypeFilter>('all');
+	let filmography = $derived(filterByType(person?.filmography ?? [], typeFilter));
+	let picks = $state<RailItem[]>([]);
+	let coStars = $state<CoStarCard[]>([]);
+
+	function filterByType(entries: RailItem[], filter: TypeFilter): RailItem[] {
+		if (filter === 'all') return entries;
+		return onlyKind(entries, filter);
+	}
+
+	// Taste-based picks need the profile; co-stars don't.
+	$effect(() => {
+		const personId = data.id;
+		const profile = $activeProfile;
+		picks = [];
+		coStars = [];
+		let cancelled = false;
+		fetchCoStars(personId).then((loaded) => {
+			if (!cancelled) coStars = loaded;
+		});
+		if (profile) {
+			fetchPersonPicks(personId, profile.id).then((loaded) => {
+				if (!cancelled) picks = loaded;
+			});
+		}
+		return () => {
+			cancelled = true;
+		};
+	});
 	let photoUrl = $derived(posterUrl(person?.profilePath, 'w342'));
 
 	let bioExpanded = $state(false);
@@ -100,9 +141,21 @@
 		</div>
 
 		<!-- Filmography -->
-		{#if filmography.length > 0}
+		{#if picks.length > 0}
+			<MediaRail title="Picked for you" items={picks} onselect={openEntry} />
+		{/if}
+
+		{#if person.filmography.length > 0}
 			<div>
-				<h2 class="mb-4 text-lg font-semibold">Filmography</h2>
+				<div class="mb-4 flex flex-wrap items-center gap-4">
+					<h2 class="text-lg font-semibold">Filmography</h2>
+					<SegmentedBar
+						options={TYPE_OPTIONS}
+						selected={typeFilter}
+						onselect={(chosen) => (typeFilter = chosen)}
+					/>
+				</div>
+				{#key typeFilter}
 				<FocusList
 					bind:this={filmographyList}
 					items={filmography}
@@ -138,7 +191,10 @@
 						</div>
 					{/snippet}
 				</FocusList>
+				{/key}
 			</div>
 		{/if}
+
+		<ActorRail title="Often seen with" actors={coStars} />
 	</div>
 {/if}

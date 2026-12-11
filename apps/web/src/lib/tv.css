@@ -50,3 +50,16 @@ body {
 	transform: scale(1.05);
 	box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
 }
+
+/* Detail overlay on a poster: shown on mouse hover and keyboard focus. */
+.card-preview {
+	opacity: 0;
+	transition: opacity var(--nw-dur-base) ease;
+	pointer-events: none;
+}
+.tv-card:hover .card-preview,
+.focus-item.focused .card-preview,
+.group:hover .card-preview,
+.group:focus-visible .card-preview {
+	opacity: 1;
+}

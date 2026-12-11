@@ -18,6 +18,10 @@
 		combineFilters,
 		type FilterGroup
 	} from '@letsmoe/otter-app/searchFilters';
+	import GenreChips from '$lib/components/GenreChips.svelte';
+	import ClockCounterClockwiseIcon from 'phosphor-svelte/lib/ClockCounterClockwiseIcon';
+	import { fetchTopRated } from '@letsmoe/otter-app/catalog';
+	import { forgetSearch, loadRecentSearches, rememberSearch } from '$lib/recentSearches';
 	import MediaRail from '$lib/components/MediaRail.svelte';
 	import SegmentedBar from '$lib/components/SegmentedBar.svelte';
 	import FilterSelect from '$lib/components/FilterSelect.svelte';
@@ -38,6 +42,9 @@
 	let results = $state<RailItem[]>([]);
 	let loading = $state(false);
 	let trending = $state<RailItem[]>([]);
+	let topRatedMovies = $state<RailItem[]>([]);
+	let topRatedShows = $state<RailItem[]>([]);
+	let recentSearches = $state<string[]>(loadRecentSearches());
 	// "More Like X" rows for the best movie and the best show of the results.
 	let relatedRows = $state<{ title: string; items: RailItem[] }[]>([]);
 
@@ -111,7 +118,31 @@
 	}
 
 	function openItem(item: RailItem) {
+		recentSearches = rememberSearch(query);
 		goto(detailPath(item));
+	}
+
+	function runRecentSearch(text: string) {
+		query = text;
+		runSearch(text);
+		inputEl?.focus();
+	}
+
+	function removeRecentSearch(text: string) {
+		recentSearches = forgetSearch(text);
+	}
+
+	function onSearchKeydown(event: KeyboardEvent) {
+		if (event.key !== 'Enter') return;
+		if (debounceTimer) clearTimeout(debounceTimer);
+		recentSearches = rememberSearch(query);
+		runSearch(query);
+	}
+
+	// Genre chips follow the type switch; "All" opens movies.
+	function chipKind(): MediaKind {
+		if (searchType === 'series') return 'series';
+		return 'movie';
 	}
 
 	function scheduleSearch() {
@@ -132,6 +163,8 @@
 
 	$effect(() => {
 		fetchTrending().then((items) => (trending = items));
+		fetchTopRated('movie').then((items) => (topRatedMovies = items));
+		fetchTopRated('series').then((items) => (topRatedShows = items));
 	});
 
 	// Focus the field on entry so typing starts immediately.
@@ -157,6 +190,7 @@
 			bind:this={inputEl}
 			bind:value={query}
 			oninput={scheduleSearch}
+			onkeydown={onSearchKeydown}
 			type="text"
 			placeholder="Search movies & series…"
 			class="placeholder:text-base-content/30 min-w-0 flex-1 bg-transparent text-base outline-none"
@@ -187,9 +221,46 @@
 
 	<!-- Results -->
 	{#if !query.trim()}
-		{#if trending.length > 0}
-			<MediaRail title="Trending now" items={trending} onselect={openItem} />
+		{#if recentSearches.length > 0}
+			<section class="flex flex-col gap-3">
+				<h2 class="text-base-content text-lg font-semibold">Recent searches</h2>
+				<div class="flex flex-wrap gap-2">
+					{#each recentSearches as recent (recent)}
+						<span class="bg-base-200 flex items-center gap-1 rounded-full pr-1 pl-3 text-sm">
+							<ClockCounterClockwiseIcon size={14} class="text-base-content/40" />
+							<button type="button" class="py-1.5 pl-1" onclick={() => runRecentSearch(recent)}>
+								{recent}
+							</button>
+							<button
+								type="button"
+								aria-label="Remove {recent}"
+								class="text-base-content/40 hover:text-base-content rounded-full p-1.5"
+								onclick={() => removeRecentSearch(recent)}
+							>
+								<XIcon size={12} />
+							</button>
+						</span>
+					{/each}
+				</div>
+			</section>
 		{/if}
+		<section class="flex flex-col gap-3">
+			<h2 class="text-base-content text-lg font-semibold">Browse by genre</h2>
+			<GenreChips kind={chipKind()} />
+		</section>
+		<MediaRail title="Trending now" items={trending} onselect={openItem} />
+		<MediaRail
+			title="Top rated movies"
+			items={topRatedMovies}
+			seeAll={{ href: '/movies/all', label: 'All movies' }}
+			onselect={openItem}
+		/>
+		<MediaRail
+			title="Top rated shows"
+			items={topRatedShows}
+			seeAll={{ href: '/series/all', label: 'All TV shows' }}
+			onselect={openItem}
+		/>
 	{:else if resultCount === 0 && !loading}
 		<div class="text-base-content/40 flex flex-col items-center gap-3 py-24 text-center">
 			<p>No results for "{query}".</p>
@@ -199,7 +270,7 @@
 			{#each results as result (result.id)}
 				<button
 					type="button"
-					onclick={() => goto(detailPath(result))}
+					onclick={() => openItem(result)}
 					class="group flex flex-col gap-2 text-left"
 				>
 					<div class="bg-base-300 relative aspect-[2/3] w-full overflow-hidden rounded-xl">
