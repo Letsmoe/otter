@@ -1,8 +1,10 @@
 <script lang="ts">
 	import { otter } from '@letsmoe/otter-app/api';
 	import type { Profile } from '@letsmoe/otter-app/profile';
-	import { PRESET_AVATARS, avatarImage } from '@letsmoe/otter-app/avatars';
+	import { PRESET_AVATARS } from '@letsmoe/otter-app/avatars';
 	import { DEFAULT_LANGUAGES, LANGUAGE_CHOICES } from '@letsmoe/otter-app/languages';
+	import AvatarChooser from './AvatarChooser.svelte';
+	import Toggle from './Toggle.svelte';
 
 	interface Props {
 		oncreated: (profile: Profile) => void;
@@ -73,25 +75,10 @@
 	}
 </script>
 
-<div class="flex flex-col gap-6">
+<div class="flex max-h-full w-full max-w-xl flex-col gap-6 overflow-y-auto">
 	<h2 class="text-xl font-bold">Create Profile</h2>
 
-	<div>
-		<label class="label mb-1 text-sm font-medium">Avatar</label>
-		<div class="grid grid-cols-4 gap-2">
-			{#each PRESET_AVATARS as url}
-				<button
-					type="button"
-					onclick={() => { selectedAvatar = url; }}
-					class="rounded-xl border-2 p-1 transition-all {selectedAvatar === url
-						? 'border-primary shadow-[0_0_12px_rgba(139,92,246,0.4)]'
-						: 'border-transparent hover:border-base-content/20'}"
-				>
-					<img src={avatarImage(url, '')} alt="avatar" class="h-14 w-14 rounded-lg" />
-				</button>
-			{/each}
-		</div>
-	</div>
+	<AvatarChooser selected={selectedAvatar} onselect={(avatarId) => (selectedAvatar = avatarId)} />
 
 	<div class="form-control">
 		<label class="label" for="profile-name"><span class="label-text">Name</span></label>
@@ -134,10 +121,10 @@
 		</div>
 	</div>
 
-	<label class="flex cursor-pointer items-center gap-3">
-		<input type="checkbox" class="toggle toggle-sm" bind:checked={isChild} />
+	<div class="flex items-center gap-3">
+		<Toggle checked={isChild} onchange={(value) => (isChild = value)} ariaLabel="Child profile" />
 		<span class="text-sm">Child profile <span class="text-base-content/40">(restricted access)</span></span>
-	</label>
+	</div>
 
 	<div class="flex flex-col gap-2">
 		<span class="text-sm">Languages <span class="text-base-content/40">(sources in these languages are tried first, in this order)</span></span>
