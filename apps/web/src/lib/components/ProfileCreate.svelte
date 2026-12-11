@@ -2,9 +2,11 @@
 	import { otter } from '@letsmoe/otter-app/api';
 	import type { Profile } from '@letsmoe/otter-app/profile';
 	import { PRESET_AVATARS } from '@letsmoe/otter-app/avatars';
-	import { DEFAULT_LANGUAGES, LANGUAGE_CHOICES } from '@letsmoe/otter-app/languages';
+	import { DEFAULT_LANGUAGES } from '@letsmoe/otter-app/languages';
 	import AvatarChooser from './AvatarChooser.svelte';
 	import Toggle from './Toggle.svelte';
+	import LanguagePicker from './LanguagePicker.svelte';
+	import { PROFILE_SELECT } from '$lib/profileSelect';
 
 	interface Props {
 		oncreated: (profile: Profile) => void;
@@ -25,27 +27,24 @@
 
 	let selectedAvatar = $state(PRESET_AVATARS[0]);
 
+	function pinOrUndefined(): string | undefined {
+		if (pin.length === 0) return undefined;
+		return pin;
+	}
+
 	async function submit() {
 		error = '';
 		if (!name.trim()) { error = 'Name required'; return; }
-		if (pin.length !== 4 || !/^\d{4}$/.test(pin)) { error = 'PIN must be exactly 4 digits'; return; }
-		if (pin !== pinConfirm) { error = 'PINs do not match'; return; }
+		const wantsPin = pin.length > 0 || pinConfirm.length > 0;
+		if (wantsPin && !/^\d{4}$/.test(pin)) { error = 'PIN must be exactly 4 digits'; return; }
+		if (wantsPin && pin !== pinConfirm) { error = 'PINs do not match'; return; }
 
 		loading = true;
 		try {
 			const data = await otter.mutation({
 				createProfile: {
-					__args: { name: name.trim(), avatarUrl: selectedAvatar, pin, isChild, languages },
-					id: true,
-					name: true,
-					avatarUrl: true,
-					hasPin: true,
-					isChild: true,
-					languages: true,
-					subtitlesEnabled: true,
-					subtitleLanguage: true,
-					subtitleSize: true,
-					voiceBoost: true
+					__args: { name: name.trim(), avatarUrl: selectedAvatar, pin: pinOrUndefined(), isChild, languages },
+					...PROFILE_SELECT
 				}
 			});
 			oncreated(data.createProfile);
@@ -54,16 +53,6 @@
 		} finally {
 			loading = false;
 		}
-	}
-
-	// Picking adds a language at the end of the order; picking again removes it, but one always stays.
-	function toggleLanguage(code: string) {
-		if (!languages.includes(code)) {
-			languages = [...languages, code];
-			return;
-		}
-		if (languages.length === 1) return;
-		languages = languages.filter((language) => language !== code);
 	}
 
 	function onPinInput(e: Event, target: 'pin' | 'confirm') {
@@ -94,7 +83,7 @@
 
 	<div class="grid grid-cols-2 gap-4">
 		<div class="form-control">
-			<label class="label" for="pin"><span class="label-text">4-digit PIN</span></label>
+			<label class="label" for="pin"><span class="label-text">4-digit PIN <span class="text-base-content/40">(optional)</span></span></label>
 			<input
 				id="pin"
 				type="password"
@@ -128,18 +117,7 @@
 
 	<div class="flex flex-col gap-2">
 		<span class="text-sm">Languages <span class="text-base-content/40">(sources in these languages are tried first, in this order)</span></span>
-		<div class="flex flex-wrap gap-2">
-			{#each LANGUAGE_CHOICES as choice (choice.code)}
-				{@const position = languages.indexOf(choice.code)}
-				<button
-					type="button"
-					class="rounded-full px-3 py-1 text-sm transition-colors {position >= 0 ? 'bg-base-content/20' : 'bg-base-content/5 text-base-content/60'}"
-					onclick={() => toggleLanguage(choice.code)}
-				>
-					{#if position >= 0}{position + 1}. {/if}{choice.name}
-				</button>
-			{/each}
-		</div>
+		<LanguagePicker {languages} onchange={(chosen) => (languages = chosen)} />
 	</div>
 
 	{#if error}

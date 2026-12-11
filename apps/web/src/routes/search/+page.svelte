@@ -4,11 +4,42 @@
 	import SpinnerGapIcon from 'phosphor-svelte/lib/SpinnerGapIcon';
 	import XIcon from 'phosphor-svelte/lib/XIcon';
 	import { searchTitles } from '@letsmoe/otter-app/search';
-	import { detailPath, type RailItem } from '@letsmoe/otter-app/discovery';
+	import {
+		detailPath,
+		fetchRelated,
+		fetchTrending,
+		type MediaKind,
+		type RailItem
+	} from '@letsmoe/otter-app/discovery';
+	import {
+		LENGTH_FILTER,
+		RATING_FILTER,
+		SEASONS_FILTER,
+		combineFilters,
+		type FilterGroup
+	} from '@letsmoe/otter-app/searchFilters';
+	import MediaRail from '$lib/components/MediaRail.svelte';
+	import SegmentedBar from '$lib/components/SegmentedBar.svelte';
+	import FilterSelect from '$lib/components/FilterSelect.svelte';
+
+	type SearchType = 'all' | MediaKind;
+
+	const TYPE_OPTIONS: { value: SearchType; label: string }[] = [
+		{ value: 'all', label: 'All' },
+		{ value: 'movie', label: 'Movies' },
+		{ value: 'series', label: 'TV Shows' }
+	];
+
+	const DEBOUNCE_MS = 300;
 
 	let query = $state('');
+	let searchType = $state<SearchType>('all');
+	let chosenFilters = $state<Record<string, string>>({});
 	let results = $state<RailItem[]>([]);
 	let loading = $state(false);
+	let trending = $state<RailItem[]>([]);
+	// "More Like X" rows for the best movie and the best show of the results.
+	let relatedRows = $state<{ title: string; items: RailItem[] }[]>([]);
 
 	let debounceTimer: ReturnType<typeof setTimeout> | null = null;
 	let requestToken = 0;
@@ -17,19 +48,70 @@
 
 	let resultCount = $derived(results.length);
 
+	let filterGroups = $derived(groupsFor(searchType));
+
+	function groupsFor(type: SearchType): FilterGroup[] {
+		if (type === 'movie') return [RATING_FILTER, LENGTH_FILTER];
+		if (type === 'series') return [RATING_FILTER, SEASONS_FILTER];
+		return [];
+	}
+
+	function chosenValue(group: FilterGroup): string {
+		return chosenFilters[group.key] || group.options[0].value;
+	}
+
+	function searchKind(): MediaKind | undefined {
+		if (searchType === 'all') return undefined;
+		return searchType;
+	}
+
 	async function runSearch(text: string) {
 		requestToken += 1;
 		const token = requestToken;
 		if (!text.trim()) {
 			results = [];
+			relatedRows = [];
 			loading = false;
 			return;
 		}
 		loading = true;
-		const found = await searchTitles(text);
+		const found = await searchTitles(text, {
+			kind: searchKind(),
+			filter: combineFilters(filterGroups, chosenFilters)
+		});
 		if (token !== requestToken) return;
 		results = found;
 		loading = false;
+		loadRelatedRows(found, token);
+	}
+
+	async function loadRelatedRows(found: RailItem[], token: number) {
+		relatedRows = [];
+		const seeds: RailItem[] = [];
+		const bestMovie = found.find((item) => item.mediaType === 'movie');
+		const bestShow = found.find((item) => item.mediaType === 'series');
+		if (bestMovie) seeds.push(bestMovie);
+		if (bestShow) seeds.push(bestShow);
+		const rows = await Promise.all(
+			seeds.map(async (seed) => ({ title: `More like ${seed.title}`, items: await fetchRelated(seed.id) }))
+		);
+		if (token !== requestToken) return;
+		relatedRows = rows.filter((row) => row.items.length > 0);
+	}
+
+	function selectType(type: SearchType) {
+		searchType = type;
+		chosenFilters = {};
+		runSearch(query);
+	}
+
+	function selectFilter(group: FilterGroup, value: string) {
+		chosenFilters = { ...chosenFilters, [group.key]: value };
+		runSearch(query);
+	}
+
+	function openItem(item: RailItem) {
+		goto(detailPath(item));
 	}
 
 	function scheduleSearch() {
@@ -48,6 +130,10 @@
 		return 'Movie';
 	}
 
+	$effect(() => {
+		fetchTrending().then((items) => (trending = items));
+	});
+
 	// Focus the field on entry so typing starts immediately.
 	$effect(() => {
 		queueMicrotask(() => inputEl?.focus());
@@ -57,13 +143,6 @@
 <div class="flex w-full flex-col gap-6">
 	<h1 class="text-2xl font-bold tracking-tight">Search</h1>
 
-	<!-- Source badge: SFW search is TMDB-backed. -->
-	<div class="flex flex-wrap items-center gap-2">
-		<span class="text-base-content/40 text-xs font-medium uppercase">Sources</span>
-		<span class="border-base-300 text-base-content/60 rounded-full border px-3 py-1 text-sm font-medium">
-			TMDB
-		</span>
-	</div>
 
 	<!-- Search field -->
 	<div
@@ -94,12 +173,23 @@
 		{/if}
 	</div>
 
+	<div class="flex flex-wrap items-center gap-2">
+		<SegmentedBar options={TYPE_OPTIONS} selected={searchType} onselect={selectType} />
+		{#each filterGroups as group (group.key)}
+			<FilterSelect
+				label={group.label}
+				options={group.options}
+				selected={chosenValue(group)}
+				onselect={(value) => selectFilter(group, value)}
+			/>
+		{/each}
+	</div>
+
 	<!-- Results -->
 	{#if !query.trim()}
-		<div class="text-base-content/30 flex flex-col items-center gap-3 py-24 text-center">
-			<MagnifyingGlassIcon size={48} class="opacity-20" />
-			<p>Type to search.</p>
-		</div>
+		{#if trending.length > 0}
+			<MediaRail title="Trending now" items={trending} onselect={openItem} />
+		{/if}
 	{:else if resultCount === 0 && !loading}
 		<div class="text-base-content/40 flex flex-col items-center gap-3 py-24 text-center">
 			<p>No results for "{query}".</p>
@@ -140,5 +230,8 @@
 				</button>
 			{/each}
 		</div>
+		{#each relatedRows as row (row.title)}
+			<MediaRail title={row.title} items={row.items} onselect={openItem} />
+		{/each}
 	{/if}
 </div>

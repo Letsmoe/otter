@@ -23,7 +23,9 @@
     "./languages": "./src/languages.ts",
     "./tmdbKey": "./src/tmdbKey.ts",
     "./captions": "./src/captions.ts",
-    "./subtitles": "./src/subtitles.ts"
+    "./subtitles": "./src/subtitles.ts",
+    "./captionStyle": "./src/captionStyle.ts",
+    "./searchFilters": "./src/searchFilters.ts"
   },
   "dependencies": {
     "@letsmoe/otter-sdk": "workspace:*",

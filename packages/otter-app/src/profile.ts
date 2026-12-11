@@ -16,6 +16,7 @@ export interface Profile {
 	subtitleLanguage?: string | null;
 	subtitleSize?: 'SMALL' | 'MEDIUM' | 'LARGE';
 	voiceBoost?: boolean;
+	subtitleStyle?: 'OUTLINE' | 'BOX' | 'YELLOW';
 }
 
 // Bumped with the profile shape change so stale stored profiles are dropped.

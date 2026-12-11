@@ -5,23 +5,41 @@
 	import StreamList from '$lib/components/StreamList.svelte';
 	import FocusList from '$lib/components/FocusList.svelte';
 	import MediaRail from '$lib/components/MediaRail.svelte';
-	import WatchlistButton from '$lib/components/WatchlistButton.svelte';
 	import DownloadButton from '$lib/components/downloads/DownloadButton.svelte';
+	import PlayButton from '$lib/components/title/PlayButton.svelte';
+	import VideoPlayer from '$lib/components/VideoPlayer.svelte';
+	import type { PlayerEpisode } from '$lib/components/player/EpisodesPanel.svelte';
+	import TitleBackdrop from '$lib/components/title/TitleBackdrop.svelte';
+	import ActionRow from '$lib/components/title/ActionRow.svelte';
+	import { StreamPlayback } from '$lib/components/player/playback.svelte';
+	import { together } from '$lib/components/together/together.svelte';
 	import { activeProfile } from '@letsmoe/otter-app/profile';
 	import { sidebarFocus } from '$lib/stores/focus';
-	import { watchScrollTop } from '$lib/scroll';
 	import { posterUrl, backdropUrl, formatRuntime } from '@letsmoe/otter-app/tmdb';
 	import { detailPath, episodeLabel, type EpisodeRef, type RailItem } from '@letsmoe/otter-app/discovery';
-	import { loadEpisodes, type SeasonEpisode } from '@letsmoe/otter-app/seriesDetail';
+	import {
+		episodeCode,
+		loadEpisodes,
+		upNextEpisode,
+		type SeasonEpisode
+	} from '@letsmoe/otter-app/seriesDetail';
+	import { loadTitleRails, type TitleRail } from '@letsmoe/otter-app/titleDetail';
+
+	const STARRING_COUNT = 3;
 
 	let { data } = $props();
 	let s = $derived(data.title);
 	let seasons = $derived(s?.seasons ?? []);
 	let cast = $derived(s?.cast ?? []);
-	let related = $derived(s?.related ?? []);
 	let trailerKey = $derived(s?.trailerKey ?? null);
+	let starring = $derived(cast.slice(0, STARRING_COUNT).map((member) => member.name));
 
 	let backdrop = $derived(backdropUrl(s?.backdropPath) ?? posterUrl(s?.posterPath));
+
+	const playback = new StreamPlayback();
+	let playingEpisode = $state<SeasonEpisode | null>(null);
+	let rails = $state<TitleRail[]>([]);
+	let visibleRails = $derived(rails.filter((rail) => rail.items.length > 0));
 
 	// All episodes load once on the client (progress needs the active profile).
 	let allEpisodes = $state<SeasonEpisode[]>([]);
@@ -34,18 +52,132 @@
 		allEpisodes.filter((episode) => episode.seasonNumber === activeSeasonNumber)
 	);
 	let activeEpisode = $derived(allEpisodes.find((episode) => episode.id === activeEpisodeId));
+	let playerEpisodes = $derived(allEpisodes.map(toPlayerEpisode));
+	let upNext = $derived(linkedOrUpNext(allEpisodes));
+	let nextEpisode = $derived(episodeAfter(playingEpisode));
 
 	let trailerPlaying = $state(false);
 
-	// Scroll offset drives the banner parallax, read from the layout's scroll
-	// container (the page itself doesn't scroll).
-	let scrollY = $state(0);
-	let bannerEl = $state<HTMLElement | null>(null);
-
 	$effect(() => {
-		if (!bannerEl) return;
-		return watchScrollTop(bannerEl, (top) => (scrollY = top));
+		const detail = s;
+		rails = [];
+		if (!detail) return;
+		let cancelled = false;
+		loadTitleRails(detail).then((loaded) => {
+			if (!cancelled) rails = loaded;
+		});
+		return () => {
+			cancelled = true;
+		};
 	});
+
+	$effect(() => () => playback.stop());
+
+	// The selected episode's links show below it; playing keeps following it.
+	$effect(() => {
+		if (!activeEpisodeId) return;
+		playback.follow(activeEpisodeId);
+	});
+
+	// Watch Together: someone else started an episode of this show.
+	$effect(() => {
+		const pending = together.remoteMedia;
+		if (!pending || episodesLoading) return;
+		const episode = allEpisodes.find((candidate) => candidate.id === pending.mediaId);
+		if (!episode || !together.takeRemoteMedia(episode.id)) return;
+		selectEpisode(episode);
+		playingEpisode = episode;
+		playback.follow(episode.id);
+		playback.playShared(pending.source);
+	});
+
+	// A deep link (Continue Watching) picks the episode; otherwise the profile's progress does.
+	function linkedOrUpNext(episodes: SeasonEpisode[]) {
+		const linked = episodes.find((episode) => episode.id === data.initialEpisodeId);
+		if (linked) return { episode: linked, resume: linked.progress !== undefined };
+		return upNextEpisode(episodes);
+	}
+
+	function episodeName(episode: SeasonEpisode): string {
+		if (episode.name) return episode.name;
+		return `Episode ${episode.episodeNumber}`;
+	}
+
+	function playerTitle(): string {
+		if (!s || !playingEpisode) return '';
+		return `${s.title} · ${episodeCode(playingEpisode)} ${episodeName(playingEpisode)}`;
+	}
+
+	function toPlayerEpisode(episode: SeasonEpisode): PlayerEpisode {
+		return {
+			id: episode.id,
+			seasonNumber: episode.seasonNumber,
+			episodeNumber: episode.episodeNumber,
+			name: episode.name,
+			overview: episode.overview,
+			stillUrl: backdropUrl(episode.stillPath, 'w780'),
+			progress: episode.progress
+		};
+	}
+
+	function episodeAfter(episode: SeasonEpisode | null): SeasonEpisode | null {
+		if (!episode?.next) return null;
+		const nextId = episode.next.id;
+		return allEpisodes.find((candidate) => candidate.id === nextId) || null;
+	}
+
+	function playEpisode(episode: SeasonEpisode) {
+		selectEpisode(episode);
+		playingEpisode = episode;
+		playback.follow(episode.id);
+		playback.play();
+	}
+
+	function playEpisodeById(episodeId: string) {
+		const episode = allEpisodes.find((candidate) => candidate.id === episodeId);
+		if (episode) playEpisode(episode);
+	}
+
+	// Without a following episode the player hides Next Ep.
+	function nextEpisodeHandler(): (() => void) | undefined {
+		const following = nextEpisode;
+		if (!following) return undefined;
+		return () => playEpisode(following);
+	}
+
+	// Play on the shown episode; before one is picked, the up-next one.
+	function playShownEpisode() {
+		const shown = activeEpisode || upNext?.episode;
+		if (shown) playEpisode(shown);
+	}
+
+	function upNextLabel(): string {
+		if (!upNext) return 'Play';
+		const code = episodeCode(upNext.episode);
+		if (upNext.resume) return `Resume ${code}`;
+		return `Play ${code}`;
+	}
+
+	function playLabel(): string {
+		if (!activeEpisode) return 'Play';
+		const code = episodeCode(activeEpisode);
+		if (activeEpisode.progress !== undefined && activeEpisode.progress < 0.9) return `Resume ${code}`;
+		return `Play ${code}`;
+	}
+
+	function shareUrl(): string {
+		if (!s) return '';
+		return `https://www.themoviedb.org/tv/${s.id.split(':')[1]}`;
+	}
+
+	// Progress changed while watching; reload so Resume and the bars are current.
+	async function closePlayer() {
+		playback.close();
+		playingEpisode = null;
+		const profile = $activeProfile;
+		if (!profile) return;
+		allEpisodes = await loadEpisodes(data.id, profile.id);
+	}
 
 	function stillUrl(path: string | null): string | null {
 		return backdropUrl(path, 'w780');
@@ -97,6 +229,10 @@
 			selectSeason(linkedSeason.seasonNumber);
 			return;
 		}
+		if (upNext) {
+			selectEpisode(upNext.episode);
+			return;
+		}
 		const fallback = defaultSeasonNumber();
 		if (fallback !== null) selectSeason(fallback);
 	}
@@ -131,7 +267,7 @@
 		if (activeEpisode) keys.push('sources');
 		if (trailerKey) keys.push('trailer');
 		if (cast.length > 0) keys.push('cast');
-		if (related.length > 0) keys.push('related');
+		for (const rail of visibleRails) keys.push(`rail:${rail.key}`);
 		return keys;
 	}
 
@@ -189,22 +325,34 @@
 	}
 </script>
 
+{#if playback.playerOpen && playingEpisode}
+	<VideoPlayer
+		src={playback.playing?.src || ''}
+		mimeType={playback.playing?.mimeType || ''}
+		title={playerTitle()}
+		mediaId={playingEpisode.id}
+		status={playback.status}
+		loadError={playback.error}
+		sources={playback.sourceOptions}
+		currentSourceId={playback.playing?.sourceId}
+		sharedSource={playback.playingSource}
+		onsource={(sourceId) => playback.switchSource(sourceId)}
+		onnext={nextEpisodeHandler()}
+		episodes={playerEpisodes}
+		onepisode={playEpisodeById}
+		onclose={closePlayer}
+	/>
+{/if}
+
+
 {#if !s}
 	<div class="flex h-64 items-center justify-center">
 		<span class="text-base-content/40">Series not found</span>
 	</div>
 {:else}
-	<!-- Backdrop banner with parallax drift, matching the movie detail page. -->
-	<div bind:this={bannerEl} class="relative -m-6 mb-0 h-[85svh] min-h-96 overflow-hidden">
-		{#if backdrop}
-			<img
-				src={backdrop}
-				alt=""
-				class="absolute inset-0 h-full w-full object-cover will-change-transform"
-				style="transform: translate3d(0, {scrollY * 0.4}px, 0) scale(1.18);"
-				aria-hidden="true"
-			/>
-		{/if}
+	<!-- Backdrop banner; the backdrop turns into the muted trailer. -->
+	<div class="relative -m-6 mb-0 h-[85svh] min-h-96 overflow-hidden">
+		<TitleBackdrop imageUrl={backdrop} {trailerKey} title={s.title} />
 		<div class="from-base-100 absolute inset-0 bg-gradient-to-t via-transparent to-transparent"></div>
 		<div class="from-base-100/70 absolute inset-0 bg-gradient-to-r to-transparent"></div>
 
@@ -240,9 +388,20 @@
 					<p class="text-base-content/75 max-w-2xl text-sm leading-relaxed">{s.overview}</p>
 				{/if}
 
-				<div class="flex flex-wrap items-center gap-2 pt-1">
-					<WatchlistButton mediaId={s.id} />
+				{#if starring.length > 0}
+					<p class="text-base-content/50 text-sm">Starring: {starring.join(', ')}</p>
+				{/if}
+
+				<div class="flex flex-wrap items-center gap-4 pt-1">
+					<PlayButton
+						label={upNextLabel()}
+						busy={episodesLoading}
+						ready={!episodesLoading && upNext !== null}
+						disabled={episodesLoading || upNext === null}
+						onclick={() => upNext && playEpisode(upNext.episode)}
+					/>
 				</div>
+				<ActionRow mediaId={s.id} title={s.title} shareUrl={shareUrl()} />
 			</div>
 		</div>
 	</div>
@@ -288,10 +447,7 @@
 				items={episodes}
 				orientation="horizontal"
 				ariaLabel="Episodes"
-				onselect={(episode) => {
-					selectEpisode(episode);
-					queueMicrotask(() => refs.sources?.focusFirst());
-				}}
+				onselect={(episode) => playEpisode(episode)}
 				onedge={(dir) => handleEdge('episodes', dir)}
 			>
 				{#snippet item(episode)}
@@ -350,8 +506,13 @@
 
 			<StreamList
 				bind:this={refs.sources}
-				title={episodeStreamTitle(s.title, activeEpisode)}
-				mediaId={activeEpisode.id}
+				{playback}
+				playLabel={playLabel()}
+				onplay={playShownEpisode}
+				onplaysource={(stream) => {
+					playEpisode(activeEpisode);
+					playback.playSource(stream);
+				}}
 				onedge={(dir) => handleEdge('sources', dir)}
 			/>
 
@@ -361,14 +522,14 @@
 					title={episodeStreamTitle(s.title, activeEpisode)}
 				/>
 				{#if activeEpisode.next}
-					{@const nextEpisode = activeEpisode.next}
+					{@const upcoming = activeEpisode.next}
 					<button
 						type="button"
-						onclick={() => selectEpisode(nextEpisode)}
+						onclick={() => selectEpisode(upcoming)}
 						class="flex items-center gap-2 rounded-lg bg-white/10 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-white/20"
 					>
 						<SkipForwardIcon size={16} weight="fill" />
-						Next: {episodeLabel(nextEpisode)}
+						Next: {episodeLabel(upcoming)}
 					</button>
 				{/if}
 			</div>
@@ -457,18 +618,18 @@
 		</div>
 	{/if}
 
-	<!-- Related titles -->
-	{#if related.length > 0}
+	<!-- Related titles, grouped by lead actor and genre -->
+	{#each visibleRails as rail (rail.key)}
 		<div class="mt-12">
 			<MediaRail
-				bind:this={refs.related}
-				title="More like this"
-				items={related}
+				bind:this={refs[`rail:${rail.key}`]}
+				title={rail.title}
+				items={rail.items}
 				onselect={openRelated}
-				onedge={(direction) => move('related', direction)}
+				onedge={(direction) => move(`rail:${rail.key}`, direction)}
 			/>
 		</div>
-	{/if}
+	{/each}
 
 	<!-- Breathing room so focused (scaled) cards in the last rail aren't clipped. -->
 	<div class="h-24"></div>

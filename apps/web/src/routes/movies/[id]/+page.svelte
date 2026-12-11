@@ -4,21 +4,26 @@
 	import StreamList from '$lib/components/StreamList.svelte';
 	import FocusList from '$lib/components/FocusList.svelte';
 	import MediaRail from '$lib/components/MediaRail.svelte';
-	import WatchlistButton from '$lib/components/WatchlistButton.svelte';
-	import RatingButtons from '$lib/components/RatingButtons.svelte';
-	import DownloadButton from '$lib/components/downloads/DownloadButton.svelte';
+	import VideoPlayer from '$lib/components/VideoPlayer.svelte';
+	import TitleBackdrop from '$lib/components/title/TitleBackdrop.svelte';
+	import ActionRow from '$lib/components/title/ActionRow.svelte';
+	import { StreamPlayback } from '$lib/components/player/playback.svelte';
+	import { together } from '$lib/components/together/together.svelte';
 	import { sidebarFocus } from '$lib/stores/focus';
-	import { watchScrollTop } from '$lib/scroll';
 	import { posterUrl, backdropUrl, formatRuntime } from '@letsmoe/otter-app/tmdb';
 	import { detailPath, type RailItem } from '@letsmoe/otter-app/discovery';
-	import type { CastMember } from '@letsmoe/otter-app/titleDetail';
+	import { loadTitleRails, type CastMember, type TitleRail } from '@letsmoe/otter-app/titleDetail';
+
+	const STARRING_COUNT = 3;
 
 	let { data } = $props();
 	let m = $derived(data.title);
 
+	const playback = new StreamPlayback();
+
 	let cast = $derived(m?.cast ?? []);
-	let related = $derived(m?.related ?? []);
 	let directors = $derived(m?.directors ?? []);
+	let starring = $derived(cast.slice(0, STARRING_COUNT).map((member) => member.name));
 
 	let backdrop = $derived(backdropUrl(m?.backdropPath) ?? posterUrl(m?.posterPath));
 	let runtime = $derived(formatRuntime(m?.runtime));
@@ -26,15 +31,40 @@
 	let trailerKey = $derived(m?.trailerKey ?? null);
 	let trailerPlaying = $state(false);
 
-	// Scroll offset drives the banner parallax, read from the layout's scroll
-	// container (the page itself doesn't scroll).
-	let scrollY = $state(0);
-	let bannerEl = $state<HTMLElement | null>(null);
+	let rails = $state<TitleRail[]>([]);
+	let visibleRails = $derived(rails.filter((rail) => rail.items.length > 0));
 
 	$effect(() => {
-		if (!bannerEl) return;
-		return watchScrollTop(bannerEl, (top) => (scrollY = top));
+		const detail = m;
+		rails = [];
+		if (!detail) return;
+		let cancelled = false;
+		loadTitleRails(detail).then((loaded) => {
+			if (!cancelled) rails = loaded;
+		});
+		return () => {
+			cancelled = true;
+		};
 	});
+
+	$effect(() => {
+		if (!m) return;
+		playback.follow(m.id);
+		return () => playback.stop();
+	});
+
+	// Watch Together: someone else started this movie.
+	$effect(() => {
+		if (!m || !together.remoteMedia) return;
+		const started = together.takeRemoteMedia(m.id);
+		if (!started) return;
+		playback.playShared(started.source);
+	});
+
+	function shareUrl(): string {
+		if (!m) return '';
+		return `https://www.themoviedb.org/movie/${m.id.split(':')[1]}`;
+	}
 
 	// Vertical keyboard navigation between the page sections, same coordinator
 	// pattern as HomeSections. Left edge opens the sidebar.
@@ -46,7 +76,7 @@
 		const keys = ['sources'];
 		if (trailerKey) keys.push('trailer');
 		if (cast.length > 0) keys.push('cast');
-		if (related.length > 0) keys.push('related');
+		for (const rail of visibleRails) keys.push(`rail:${rail.key}`);
 		return keys;
 	}
 
@@ -98,23 +128,32 @@
 	}
 </script>
 
+{#if playback.playerOpen && m}
+	<VideoPlayer
+		src={playback.playing?.src || ''}
+		mimeType={playback.playing?.mimeType || ''}
+		title={m.title}
+		mediaId={m.id}
+		status={playback.status}
+		loadError={playback.error}
+		sources={playback.sourceOptions}
+		currentSourceId={playback.playing?.sourceId}
+		sharedSource={playback.playingSource}
+		onsource={(sourceId) => playback.switchSource(sourceId)}
+		onclose={() => playback.close()}
+	/>
+{/if}
+
+
 {#if !m}
 	<div class="flex h-64 items-center justify-center">
 		<span class="text-base-content/40">Movie not found</span>
 	</div>
 {:else}
 	<!-- Large backdrop banner (a touch under full height so the next section
-	     peeks below the fold) with a parallax drift on the image as you scroll. -->
-	<div bind:this={bannerEl} class="relative -m-6 mb-0 h-[85svh] min-h-96 overflow-hidden">
-		{#if backdrop}
-			<img
-				src={backdrop}
-				alt=""
-				class="absolute inset-0 h-full w-full object-cover will-change-transform"
-				style="transform: translate3d(0, {scrollY * 0.4}px, 0) scale(1.18);"
-				aria-hidden="true"
-			/>
-		{/if}
+	     peeks below the fold); the backdrop turns into the muted trailer. -->
+	<div class="relative -m-6 mb-0 h-[85svh] min-h-96 overflow-hidden">
+		<TitleBackdrop imageUrl={backdrop} {trailerKey} title={m.title} />
 		<div
 			class="from-base-100 absolute inset-0 bg-gradient-to-t via-transparent to-transparent"
 		></div>
@@ -155,19 +194,27 @@
 					<p class="text-base-content/75 max-w-6xl text-base leading-relaxed">{m.overview}</p>
 				{/if}
 
-				<div class="flex flex-wrap items-end gap-6 pt-1">
-					<WatchlistButton mediaId={m.id} />
-					<DownloadButton mediaId={m.id} title={m.title} />
-					<RatingButtons mediaId={m.id} />
-				</div>
+				{#if starring.length > 0}
+					<p class="text-base-content/50 text-sm">Starring: {starring.join(', ')}</p>
+				{/if}
 
 				<!-- Sources stream in live as plugins answer. -->
 				<div class="pt-2">
 					<StreamList
 						bind:this={refs.sources}
-						title={m.title}
-						mediaId={m.id}
+						{playback}
+						onplay={() => playback.play()}
+						onplaysource={(stream) => playback.playSource(stream)}
 						onedge={(dir) => handleEdge('sources', dir)}
+					/>
+				</div>
+
+				<div class="pt-1">
+					<ActionRow
+						mediaId={m.id}
+						title={m.title}
+						shareUrl={shareUrl()}
+						downloadMediaId={m.id}
 					/>
 				</div>
 			</div>
@@ -258,18 +305,18 @@
 		</div>
 	{/if}
 
-	<!-- Related titles -->
-	{#if related.length > 0}
+	<!-- Related titles, grouped by lead actor, director and genre -->
+	{#each visibleRails as rail (rail.key)}
 		<div class="mt-12">
 			<MediaRail
-				bind:this={refs.related}
-				title="More like this"
-				items={related}
+				bind:this={refs[`rail:${rail.key}`]}
+				title={rail.title}
+				items={rail.items}
 				onselect={openRelated}
-				onedge={(direction) => move('related', direction)}
+				onedge={(direction) => move(`rail:${rail.key}`, direction)}
 			/>
 		</div>
-	{/if}
+	{/each}
 
 	<!-- Breathing room so focused (scaled) cards in the last rail aren't clipped. -->
 	<div class="h-24"></div>

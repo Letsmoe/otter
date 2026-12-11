@@ -1,43 +1,29 @@
 <script lang="ts">
+	// The sources row of a title: Play (best link), the other links and a new
+	// lookup. Arrow-key navigable; the page owns the player and the lookup.
 	import PlayIcon from 'phosphor-svelte/lib/PlayIcon';
 	import ArrowClockwiseIcon from 'phosphor-svelte/lib/ArrowClockwiseIcon';
 	import SealCheckIcon from 'phosphor-svelte/lib/SealCheckIcon';
 	import FocusList from './FocusList.svelte';
-	import VideoPlayer from './VideoPlayer.svelte';
+	import PlayButton from './title/PlayButton.svelte';
 	import { formatSpeed } from '@letsmoe/otter-app/tmdb';
+	import type { Stream } from '@letsmoe/otter-app/streams';
 	import { notifications } from '$lib/stores/notifications';
-	import {
-		subscribeStreams,
-		findStreams,
-		resolveStream,
-		rankStreams,
-		type Stream
-	} from '@letsmoe/otter-app/streams';
+	import type { StreamPlayback } from './player/playback.svelte';
 
 	interface Props {
-		// Movie or episode id (movie:… / episode:…); also used for progress tracking.
-		mediaId: string;
-		title: string;
-		// Edge callback from the internal FocusList.
+		playback: StreamPlayback;
+		/** Play with the best link (or resume), as the page defines it. */
+		onplay: () => void;
+		/** Play one chosen link. */
+		onplaysource: (stream: Stream) => void;
+		/** Edge callback from the internal FocusList. */
 		onedge?: (direction: 'left' | 'right' | 'up' | 'down') => void;
+		/** Text of the main button, e.g. "Resume S1:E3". */
+		playLabel?: string;
 	}
 
-	let { mediaId, title, onedge }: Props = $props();
-
-	let streams = $state<Stream[]>([]);
-	let searching = $state(true);
-
-	// Stored links arrive first, then updates as plugins answer.
-	$effect(() => {
-		const id = mediaId;
-		streams = [];
-		searching = true;
-		showAlternatives = false;
-		return subscribeStreams(id, (update) => {
-			streams = rankStreams(update.streams);
-			searching = !update.done;
-		});
-	});
+	let { playback, onplay, onplaysource, onedge, playLabel = 'Play' }: Props = $props();
 
 	// One FocusList entry per interactive control, so the whole sources row is
 	// arrow-key navigable: Play, the more-sources toggle, search again, then each
@@ -48,8 +34,8 @@
 		| { kind: 'refresh' }
 		| { kind: 'alternative'; stream: Stream };
 
-	let best = $derived<Stream | undefined>(streams[0]);
-	let alternatives = $derived(streams.slice(1));
+	let best = $derived<Stream | undefined>(playback.streams[0]);
+	let alternatives = $derived(playback.streams.slice(1));
 	let showAlternatives = $state(false);
 
 	let entries = $derived.by<SourceEntry[]>(() => {
@@ -60,6 +46,11 @@
 		if (!showAlternatives) return list;
 		for (const stream of alternatives) list.push({ kind: 'alternative', stream });
 		return list;
+	});
+
+	// A different title starts with the alternatives folded away.
+	$effect(() => {
+		if (alternatives.length === 0) showAlternatives = false;
 	});
 
 	let focusList = $state<{ focus: () => void; focusFirst: () => void }>();
@@ -82,11 +73,12 @@
 			searchAgain();
 			return;
 		}
-		play(entry.stream);
+		if (entry.kind === 'play') {
+			onplay();
+			return;
+		}
+		onplaysource(entry.stream);
 	}
-
-	let resolving = $state<string | null>(null);
-	let activeStream = $state<{ src: string; mimeType: string; title: string } | null>(null);
 
 	function streamLabel(stream: Stream): string {
 		if (stream.label) return stream.label;
@@ -94,12 +86,12 @@
 	}
 
 	function playButtonLabel(stream: Stream): string {
-		if (resolving === stream.id) return 'Loading…';
-		return 'Play';
+		if (playback.loadingId === stream.id) return 'Loading…';
+		return playLabel;
 	}
 
 	function alternativeLabel(stream: Stream): string {
-		if (resolving === stream.id) return 'Loading…';
+		if (playback.loadingId === stream.id) return 'Loading…';
 		return streamLabel(stream);
 	}
 
@@ -108,45 +100,18 @@
 		return `More sources (${alternatives.length})`;
 	}
 
-	async function play(stream: Stream) {
-		resolving = stream.id;
-		try {
-			const resolved = await resolveStream(stream.id);
-			activeStream = {
-				src: resolved.url,
-				mimeType: resolved.mimeType,
-				title: `${title} – ${streamLabel(stream)}`
-			};
-		} catch {
-			notifications.push('Could not resolve stream', 'error');
-		} finally {
-			resolving = null;
-		}
-	}
-
 	async function searchAgain() {
-		if (searching) return;
-		searching = true;
-		try {
-			await findStreams(mediaId);
-		} catch {
-			searching = false;
-			notifications.push('Could not start a source lookup', 'error');
-		}
+		if (await playback.searchAgain()) return;
+		notifications.push('Could not start a source lookup', 'error');
 	}
 </script>
 
-{#if activeStream}
-	<VideoPlayer
-		src={activeStream.src}
-		mimeType={activeStream.mimeType}
-		title={activeStream.title}
-		{mediaId}
-		onclose={() => (activeStream = null)}
-	/>
-{/if}
-
 <div class="flex flex-col gap-3">
+	{#if playback.busy}
+		<div class="self-start">
+			<PlayButton label="Finding sources…" busy ready={false} disabled onclick={() => {}} />
+		</div>
+	{/if}
 	<FocusList
 		bind:this={focusList}
 		items={entries}
@@ -176,8 +141,8 @@
 					class="flex items-center gap-2 rounded-lg bg-white/10 px-3 py-2 text-xs text-white transition-colors hover:bg-white/20"
 					title="Ask every plugin again"
 				>
-					<ArrowClockwiseIcon size={14} class={searching ? 'animate-spin' : ''} />
-					{#if searching}Searching…{:else}Search again{/if}
+					<ArrowClockwiseIcon size={14} class={playback.searching ? 'animate-spin' : ''} />
+					{#if playback.searching}Searching…{:else}Search again{/if}
 				</span>
 			{:else}
 				<span
@@ -211,7 +176,7 @@
 				<span class="text-success">~{formatSpeed(best.speedBps)}</span>
 			{/if}
 		</span>
-	{:else if searching}
+	{:else if playback.searching}
 		<p class="text-base-content/40 text-sm">Searching sources…</p>
 	{:else}
 		<p class="text-base-content/40 text-sm">No sources found.</p>

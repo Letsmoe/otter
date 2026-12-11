@@ -19,6 +19,7 @@
 	let settingsDraft = $state<Record<string, string>>({});
 	let savingSettings = $state(false);
 
+	let enabledCount = $derived(plugins.filter((plugin) => plugin.enabled).length);
 	let editingPlugin = $derived(plugins.find((plugin) => plugin.name === editingSettings));
 
 	let accountName = $state<string | null>(null);
@@ -26,6 +27,18 @@
 
 	function needsLogin(plugin: PluginInfo): boolean {
 		return plugin.account !== null && !plugin.account.loggedIn;
+	}
+
+	const CAPABILITY_TEXT: Record<string, string> = {
+		streams: 'Finds stream links for movies and episodes',
+		resolve: 'Turns hoster links into playable video',
+		subtitles: 'Finds caption files'
+	};
+
+	function capabilityText(capability: string): string {
+		const text = CAPABILITY_TEXT[capability];
+		if (text) return text;
+		return capability;
 	}
 
 	// Soft context tones for capability pills.
@@ -178,7 +191,7 @@
 								id="setting-{field.key}"
 								type={field.type === 'password' ? 'password' : 'text'}
 								class="border-base-300 bg-base-100 focus:border-base-content/30 w-full rounded-md border px-3 py-2 text-sm outline-none transition-colors"
-								placeholder={field.default ?? ''}
+								placeholder={field.default || ''}
 								bind:value={settingsDraft[field.key]}
 							/>
 						{/if}
@@ -215,7 +228,7 @@
 		<span class="text-base-content/70"><PlugsIcon size={26} /></span>
 		<div>
 			<h1 class="text-2xl font-bold tracking-tight">Plugins</h1>
-			<p class="text-base-content/40 text-sm">{plugins.length} loaded</p>
+			<p class="text-base-content/40 text-sm">{enabledCount} of {plugins.length} enabled</p>
 		</div>
 	</div>
 
@@ -285,7 +298,10 @@
 					<!-- Capabilities -->
 					<div class="flex flex-wrap gap-1.5">
 						{#each plugin.capabilities as cap (cap)}
-							<span class="rounded-full px-2 py-0.5 text-[11px] font-medium {capTone(cap)}">
+							<span
+								title={capabilityText(cap)}
+								class="rounded-full px-2 py-0.5 text-[11px] font-medium {capTone(cap)}"
+							>
 								{cap}
 							</span>
 						{/each}

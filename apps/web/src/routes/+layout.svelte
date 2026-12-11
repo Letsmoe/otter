@@ -6,11 +6,17 @@
 	import ProfilePicker from '$lib/components/ProfilePicker.svelte';
 	import TmdbKeyDialog from '$lib/components/TmdbKeyDialog.svelte';
 	import SyncOnOpen from '$lib/components/SyncOnOpen.svelte';
+	import TogetherDialog from '$lib/components/together/TogetherDialog.svelte';
+	import { together } from '$lib/components/together/together.svelte';
+	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { activeProfile } from '@letsmoe/otter-app/profile';
 	import { downloads } from '$lib/stores/downloads.svelte';
 
 	let { children } = $props();
+
+	// A room member can open a title from any page, so the room is followed app-wide.
+	onMount(() => together.start());
 
 	$effect(() => {
 		let profileId: string | null = null;
@@ -40,6 +46,7 @@
 	<div class="flex h-screen overflow-hidden bg-base-100">
 		<Sidebar />
 		<NotificationManager />
+		<TogetherDialog />
 		<main class="no-scrollbar min-w-0 flex-1 overflow-x-hidden overflow-y-auto p-6">
 			{@render children()}
 		</main>

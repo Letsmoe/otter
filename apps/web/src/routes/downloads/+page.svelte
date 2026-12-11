@@ -1,6 +1,6 @@
 <script lang="ts">
 	import FolderOpenIcon from 'phosphor-svelte/lib/FolderOpenIcon';
-	import VideoPlayer from '$lib/components/VideoPlayer.svelte';
+	import DownloadPlayer from '$lib/components/downloads/DownloadPlayer.svelte';
 	import DownloadRow from '$lib/components/downloads/DownloadRow.svelte';
 	import { downloads } from '$lib/stores/downloads.svelte';
 	import { notifications } from '$lib/stores/notifications';
@@ -33,10 +33,19 @@
 		}
 	}
 
-	function playerTitle(item: DownloadItem): string {
-		if (!item.episode) return item.titleName;
-		const code = `S${item.episode.seasonNumber}:E${item.episode.episodeNumber}`;
-		return `${item.titleName} · ${code} ${item.episode.name || ''}`.trim();
+	// The next playable download of the same series, in the list's order.
+	function nextDownloadAfter(item: DownloadItem): DownloadItem | undefined {
+		const group = groups.find((candidate) => candidate.titleId === item.titleId);
+		if (!group || !item.episode) return undefined;
+		const index = group.items.findIndex((candidate) => candidate.id === item.id);
+		return group.items.slice(index + 1).find((candidate) => candidate.status === 'DONE' && candidate.url);
+	}
+
+	function nextHandler(): (() => void) | undefined {
+		if (!playing) return undefined;
+		const following = nextDownloadAfter(playing);
+		if (!following) return undefined;
+		return () => (playing = following);
 	}
 
 	async function retry(item: DownloadItem) {
@@ -57,13 +66,7 @@
 </script>
 
 {#if playing}
-	<VideoPlayer
-		src={playing.url || ''}
-		mimeType={playing.mimeType || ''}
-		title={playerTitle(playing)}
-		mediaId={playing.mediaId}
-		onclose={() => (playing = null)}
-	/>
+	<DownloadPlayer item={playing} onnext={nextHandler()} onclose={() => (playing = null)} />
 {/if}
 
 <div class="flex flex-col gap-6">

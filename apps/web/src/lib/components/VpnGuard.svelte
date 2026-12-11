@@ -37,7 +37,7 @@
 	});
 </script>
 
-<div class="tooltip tooltip-right" data-tip={label}>
+<div title={label}>
 	{#if connected}
 		<ShieldCheckIcon size={20} weight="fill" class="text-success" />
 	{:else}
