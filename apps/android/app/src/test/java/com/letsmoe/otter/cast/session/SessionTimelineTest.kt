@@ -57,9 +57,9 @@ class SessionTimelineTest {
     }
 
     @Test
-    fun theTelevisionShowsTheLeadBehindTheClock() {
-        assertEquals(7_500_000L, SessionTimeline.shownMicroseconds(clockMicroseconds = 10_000_000, leadMicroseconds = 2_500_000))
-        assertEquals(0L, SessionTimeline.shownMicroseconds(clockMicroseconds = 1_000_000, leadMicroseconds = 2_500_000))
+    fun theTelevisionShowsTheClock() {
+        assertEquals(10_000_000L, SessionTimeline.shownMicroseconds(clockMicroseconds = 10_000_000))
+        assertEquals(0L, SessionTimeline.shownMicroseconds(clockMicroseconds = -1_000_000))
     }
 
     @Test

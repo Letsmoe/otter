@@ -25,7 +25,7 @@ class IdleScreenTest {
     }
 
     @Test
-    fun theSoundIsHeardTwoLeadsAfterItWasEncoded() {
-        assertEquals(5000L, SESSION_SOUND_LEAD_MILLISECONDS)
+    fun theSoundIsHeardOneLeadAfterItWasEncoded() {
+        assertEquals(1500L, SESSION_SOUND_LEAD_MILLISECONDS)
     }
 }
