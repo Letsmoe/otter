@@ -1,0 +1,75 @@
+# On the TV: the phone its streams go through.
+
+mutation OfferPhonePairing {
+  offerPhonePairing
+}
+
+mutation SetStreamThroughPhone($enabled: Boolean!) {
+  setStreamThroughPhone(enabled: $enabled)
+}
+
+mutation UnpairPhone {
+  unpairPhone
+}
+
+mutation SignInThroughPhone {
+  signInThroughPhone
+}
+
+query TelevisionSync {
+  phoneSignIn {
+    waiting
+    failure
+  }
+  neoworksAccount {
+    ...NeoworksAccountFields
+  }
+}
+
+# On the phone: the TVs that stream through it.
+
+subscription TelevisionSignIn {
+  televisionSignIn {
+    television {
+      id
+      name
+    }
+    page
+  }
+}
+
+mutation AnswerTelevisionSignIn($code: String!, $state: String!) {
+  answerTelevisionSignIn(code: $code, state: $state) {
+    name
+  }
+}
+
+mutation DeclineTelevisionSignIn($televisionId: ID!) {
+  declineTelevisionSignIn(televisionId: $televisionId)
+}
+
+query LinkedTelevisions {
+  linkedTelevisions {
+    id
+    name
+  }
+}
+
+mutation AcceptTelevisionPairing($link: String!) {
+  acceptTelevisionPairing(link: $link) {
+    television {
+      id
+      name
+    }
+    urls
+    body
+  }
+}
+
+mutation UnpairTelevision($id: ID!) {
+  unpairTelevision(id: $id)
+}
+
+subscription TelevisionStreaming {
+  televisionStreaming
+}

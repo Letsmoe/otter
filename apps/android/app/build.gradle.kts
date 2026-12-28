@@ -1,9 +1,6 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
-    alias(libs.plugins.apollo)
-    // Debug builds only (its default): release builds compile without it.
-    alias(libs.plugins.hotswan.compiler)
 }
 
 // Uploads the R8 mapping to PostHog, so error reports show real class names and lines. Only CI
@@ -31,18 +28,7 @@ android {
         // builds, so users can switch between both channels (Android only refuses lower codes).
         versionCode = providers.environmentVariable("OTTER_VERSION_CODE").orElse("1").get().toInt()
         versionName = providers.environmentVariable("OTTER_VERSION_NAME").orElse("0.0.0").get()
-        // The CI run that built this APK; the updater compares it with the build number in APK names.
-        buildConfigField("int", "BUILD_NUMBER", providers.environmentVariable("OTTER_BUILD_NUMBER").orElse("0").get())
-        // "release" or "nightly": the update channel this APK was published on (CI sets it).
-        buildConfigField("String", "UPDATE_CHANNEL", "\"${providers.environmentVariable("OTTER_UPDATE_CHANNEL").orElse("release").get()}\"")
-        // Not 47832 (Capacitor app): both may run at once.
-        buildConfigField("int", "BACKEND_PORT", "47833")
-        // Stream-only port on the Wi-Fi interface, read by Chromecasts.
-        buildConfigField("int", "BACKEND_LAN_PORT", "47834")
-        // Loopback only: the encoder that draws captions and hints into the TV's picture.
-        buildConfigField("int", "OVERLAY_PORT", "47835")
-        // GitHub repository whose releases the in-app updater installs.
-        buildConfigField("String", "UPDATE_REPOSITORY", "\"Letsmoe/otter\"")
+        // Backend ports and what the updater needs are in :core's BuildConfig.
     }
 
     // CI signs with one fixed key so released APKs install over each other; local builds keep the debug key.
@@ -73,6 +59,10 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            // The x86_64 backend in :core is only for emulators.
+            ndk {
+                abiFilters += "arm64-v8a"
+            }
             // Sideloaded personal builds: the debug key lets them install over debug builds.
             signingConfig = signingConfigs.getByName("debug")
             if (releaseKeystore != null) {
@@ -90,6 +80,8 @@ android {
     testOptions {
         // Media3 classes touch android.* statics that the unit test stub jar leaves empty.
         unitTests.isReturnDefaultValues = true
+        // Robolectric reads the merged manifest and resources.
+        unitTests.isIncludeAndroidResources = true
     }
 
     // libotter.so is the Go backend executable, not a library: it must be
@@ -101,21 +93,8 @@ android {
     }
 }
 
-// Profile avatars are shared with the Capacitor app (static/avatars/*.webp → assets/avatars).
-androidComponents {
-    onVariants { variant ->
-        variant.sources.assets?.addStaticSourceDirectory("../../mobile/static")
-    }
-}
-
-apollo {
-    service("otter") {
-        packageName.set("com.letsmoe.otter.graphql")
-        schemaFiles.from(file("../../backend/internal/api/graphql/schema/otter.graphql"))
-    }
-}
-
 dependencies {
+    implementation(project(":core"))
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.ui)
     implementation(libs.compose.material3)
@@ -136,7 +115,6 @@ dependencies {
     implementation(libs.media3.muxer)
     implementation(libs.posthog.android)
     implementation(libs.appcompat)
-    implementation(libs.newpipe.extractor)
     coreLibraryDesugaring(libs.desugar.jdk.libs)
     implementation(libs.apollo.runtime)
     implementation(libs.coil.compose)
@@ -147,6 +125,8 @@ dependencies {
     implementation(libs.haze.blur)
     implementation(libs.phosphor.icons)
     testImplementation(libs.junit)
+    // Draws the TV's browse picture on the JVM (native graphics), for its preview image.
+    testImplementation(libs.robolectric)
     androidTestImplementation(libs.junit)
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.androidx.test.junit)

@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
 import com.letsmoe.otter.links.IncomingLinks
 import com.letsmoe.otter.neoworks.NeoworksAccountStore
+import com.letsmoe.otter.neoworks.NeoworksSync
+import com.letsmoe.otter.televisions.PairedTelevisions
 import com.letsmoe.otter.together.TogetherSession
 import com.letsmoe.otter.together.roomCodeFromInviteLink
 import com.letsmoe.otter.ui.OtterApp
@@ -37,7 +39,8 @@ class MainActivity : ComponentActivity() {
     // Back in front: pick up what other devices changed meanwhile.
     override fun onStart() {
         super.onStart()
-        NeoworksAccountStore.syncSoon()
+        NeoworksSync.soon()
+        PairedTelevisions.startServiceIfNeeded()
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -47,6 +50,9 @@ class MainActivity : ComponentActivity() {
 
     private fun openLink(intent: Intent?) {
         if (NeoworksAccountStore.handleCallback(intent)) {
+            return
+        }
+        if (PairedTelevisions.handle(intent)) {
             return
         }
         if (IncomingLinks.handle(intent)) {

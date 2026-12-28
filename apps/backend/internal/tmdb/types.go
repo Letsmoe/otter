@@ -94,27 +94,28 @@ type Images struct {
 }
 
 type MovieDetail struct {
-	ID               int     `json:"id"`
-	IMDBID           string  `json:"imdb_id"`
-	Title            string  `json:"title"`
-	OriginalTitle    string  `json:"original_title"`
-	OriginalLanguage string  `json:"original_language"`
-	Tagline          string  `json:"tagline"`
-	Overview         string  `json:"overview"`
-	Status           string  `json:"status"`
-	ReleaseDate      string  `json:"release_date"`
-	Runtime          int     `json:"runtime"`
-	Budget           int     `json:"budget"`
-	Revenue          int     `json:"revenue"`
-	Popularity       float64 `json:"popularity"`
-	VoteAverage      float64 `json:"vote_average"`
-	VoteCount        int     `json:"vote_count"`
-	Homepage         string  `json:"homepage"`
-	PosterPath       string  `json:"poster_path"`
-	BackdropPath     string  `json:"backdrop_path"`
-	Adult            bool    `json:"adult"`
-	Video            bool    `json:"video"`
-	Genres           []Genre `json:"genres"`
+	ID               int    `json:"id"`
+	IMDBID           string `json:"imdb_id"`
+	Title            string `json:"title"`
+	OriginalTitle    string `json:"original_title"`
+	OriginalLanguage string `json:"original_language"`
+	Tagline          string `json:"tagline"`
+	Overview         string `json:"overview"`
+	Status           string `json:"status"`
+	ReleaseDate      string `json:"release_date"`
+	Runtime          int    `json:"runtime"`
+	// Billions overflow the int of 32-bit devices (Fire TV).
+	Budget       int64   `json:"budget"`
+	Revenue      int64   `json:"revenue"`
+	Popularity   float64 `json:"popularity"`
+	VoteAverage  float64 `json:"vote_average"`
+	VoteCount    int     `json:"vote_count"`
+	Homepage     string  `json:"homepage"`
+	PosterPath   string  `json:"poster_path"`
+	BackdropPath string  `json:"backdrop_path"`
+	Adult        bool    `json:"adult"`
+	Video        bool    `json:"video"`
+	Genres       []Genre `json:"genres"`
 
 	Credits         Credits        `json:"credits"`
 	Videos          Videos         `json:"videos"`

@@ -4,6 +4,7 @@
 # links to. Every other run builds the same kind of APK and puts it on the rolling "nightly"
 # pre-release, the app's nightly update channel. APK names end in -build<run number>,
 # so the app can tell which build is newer across both channels.
+# The TV app is built after it and attached to releases only, as tv-otter.apk.
 name: Android
 
 on:
@@ -146,3 +147,29 @@ jobs:
               gh release delete-asset nightly "$old" -y
             fi
           done
+
+      # Last, so a failing TV build never holds back the phone app.
+      - name: Build the TV APK
+        working-directory: apps/android
+        env:
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+          OTTER_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: bun run build:backend:arm && ./gradlew :tv:assembleRelease
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: otter-tv-${{ env.OTTER_UPDATE_CHANNEL }}-${{ github.sha }}
+          path: apps/android/tv/build/outputs/apk/release/*.apk
+          retention-days: 30
+
+      # Installed phone apps up to v0.0.7 and letsmoe.com take a release's first APK, and GitHub
+      # lists files by name: the TV APK's name has to sort after the phone's. The TV app's updater
+      # and otter.letsmoe.com/tv look for exactly this name.
+      - name: Attach the TV APK to the release
+        if: env.OTTER_UPDATE_CHANNEL == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          cp apps/android/tv/build/outputs/apk/release/*.apk tv-otter.apk
+          gh release upload "$TAG" tv-otter.apk --clobber

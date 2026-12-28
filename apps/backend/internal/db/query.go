@@ -264,21 +264,27 @@ func decodeColumn(declaredType string, value any) any {
 }
 
 // AsInt reads an integer-ish value (int64, float64, bool, numeric string).
+// Use AsInt64 for timestamps and byte counts: int has 32 bits on a Fire TV.
 func AsInt(value any) int {
+	return int(AsInt64(value))
+}
+
+// AsInt64 reads what AsInt does, without cutting it to the device's int.
+func AsInt64(value any) int64 {
 	switch typed := value.(type) {
 	case int64:
-		return int(typed)
-	case int:
 		return typed
+	case int:
+		return int64(typed)
 	case float64:
-		return int(typed)
+		return int64(typed)
 	case bool:
 		if typed {
 			return 1
 		}
 		return 0
 	case string:
-		var parsed int
+		var parsed int64
 		fmt.Sscan(typed, &parsed)
 		return parsed
 	}

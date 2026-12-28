@@ -39,8 +39,17 @@ type system struct {
 	routeSource func(destination netip.Addr) (netip.Addr, error)
 }
 
-// Check reports whether traffic to the internet would go through a VPN right now.
+// Check reports whether traffic to streaming sites would go through a VPN right
+// now: the relay's while one is active, else this device's.
 func Check() Status {
+	if relay := activeRelay(); relay != nil {
+		return relay.Status()
+	}
+	return CheckDevice()
+}
+
+// CheckDevice reports whether this device's own traffic to the internet would go through a VPN right now.
+func CheckDevice() Status {
 	interfaces, err := host.interfaces()
 	if err != nil {
 		return Status{}

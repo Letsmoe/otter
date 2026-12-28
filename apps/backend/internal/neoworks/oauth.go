@@ -84,7 +84,11 @@ func authorizeURL(endpoints Endpoints, install libneoworks.InstallDescription, i
 	query.Set("install_enc_pub", install.InstallEncPub)
 	query.Set("install_sign_pub", install.InstallSignPub)
 	query.Set("install_name", installName)
-	return endpoints.OAuth + "/oauth/authorize?" + query.Encode()
+	return endpoints.authorizePage() + query.Encode()
+}
+
+func (endpoints Endpoints) authorizePage() string {
+	return endpoints.OAuth + "/oauth/authorize?"
 }
 
 // exchangeCode trades the authorization code for tokens and the install's grant.

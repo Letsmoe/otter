@@ -134,8 +134,9 @@ private fun SourceRow(stream: StreamLink, onClick: () -> Unit, modifier: Modifie
 @Composable
 private fun SourceTitle(stream: StreamLink) {
     var label = "Link"
-    if (stream.label != null) {
-        label = stream.label
+    val streamLabel = stream.label
+    if (streamLabel != null) {
+        label = streamLabel
     }
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(label, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
@@ -155,20 +156,6 @@ private fun sourceDetails(stream: StreamLink): String {
         parts.add("~$speed")
     }
     return parts.joinToString("  ")
-}
-
-/** "2.4 MB/s"; null without a measurement. */
-fun formatSpeed(bytesPerSecond: Double?): String? {
-    if (bytesPerSecond == null || bytesPerSecond <= 0) {
-        return null
-    }
-    if (bytesPerSecond >= 1_000_000) {
-        return "%.1f MB/s".format(bytesPerSecond / 1_000_000)
-    }
-    if (bytesPerSecond >= 1_000) {
-        return "%.0f KB/s".format(bytesPerSecond / 1_000)
-    }
-    return "${Math.round(bytesPerSecond)} B/s"
 }
 
 @Composable

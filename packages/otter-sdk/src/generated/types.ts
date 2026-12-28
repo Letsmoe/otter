@@ -6,15 +6,16 @@ export default {
         4,
         5,
         6,
-        25,
-        26,
-        28,
-        36,
-        38,
+        23,
+        29,
+        30,
+        32,
         40,
-        45,
-        46,
-        51
+        42,
+        44,
+        49,
+        50,
+        60
     ],
     "types": {
         "MediaType": {},
@@ -76,6 +77,12 @@ export default {
             "trailerKey": [
                 4
             ],
+            "videos": [
+                7
+            ],
+            "scenePaths": [
+                4
+            ],
             "genres": [
                 4
             ],
@@ -86,7 +93,7 @@ export default {
                 6
             ],
             "credits": [
-                12
+                13
             ],
             "related": [
                 1,
@@ -97,16 +104,16 @@ export default {
                 }
             ],
             "seasons": [
-                7
+                8
             ],
             "seasonCount": [
                 3
             ],
             "streams": [
-                13
+                14
             ],
             "progress": [
-                16,
+                17,
                 {
                     "profileId": [
                         2,
@@ -150,6 +157,20 @@ export default {
         "String": {},
         "Float": {},
         "Boolean": {},
+        "TitleVideo": {
+            "key": [
+                4
+            ],
+            "name": [
+                4
+            ],
+            "type": [
+                4
+            ],
+            "__typename": [
+                4
+            ]
+        },
         "Season": {
             "id": [
                 2
@@ -173,7 +194,7 @@ export default {
                 3
             ],
             "episodes": [
-                8
+                9
             ],
             "__typename": [
                 4
@@ -214,10 +235,10 @@ export default {
                 1
             ],
             "streams": [
-                13
+                14
             ],
             "progress": [
-                16,
+                17,
                 {
                     "profileId": [
                         2,
@@ -226,10 +247,10 @@ export default {
                 }
             ],
             "next": [
-                8
+                9
             ],
             "skipSegments": [
-                9
+                10
             ],
             "__typename": [
                 4
@@ -286,7 +307,7 @@ export default {
                 }
             ],
             "coStars": [
-                11,
+                12,
                 {
                     "limit": [
                         3
@@ -311,7 +332,7 @@ export default {
         },
         "CoStar": {
             "person": [
-                10
+                11
             ],
             "sharedTitles": [
                 3
@@ -322,7 +343,7 @@ export default {
         },
         "Credit": {
             "person": [
-                10
+                11
             ],
             "role": [
                 4
@@ -380,7 +401,7 @@ export default {
         },
         "StreamUpdate": {
             "streams": [
-                13
+                14
             ],
             "done": [
                 6
@@ -431,10 +452,10 @@ export default {
                 1
             ],
             "episode": [
-                8
+                9
             ],
             "progress": [
-                16
+                17
             ],
             "__typename": [
                 4
@@ -445,10 +466,10 @@ export default {
                 1
             ],
             "episode": [
-                8
+                9
             ],
             "progress": [
-                16
+                17
             ],
             "__typename": [
                 4
@@ -491,9 +512,53 @@ export default {
                 4
             ]
         },
+        "DiscoverFilter": {
+            "genre": [
+                4
+            ],
+            "minYear": [
+                3
+            ],
+            "maxYear": [
+                3
+            ],
+            "minRating": [
+                5
+            ],
+            "minRuntime": [
+                3
+            ],
+            "maxRuntime": [
+                3
+            ],
+            "minSeasons": [
+                3
+            ],
+            "maxSeasons": [
+                3
+            ],
+            "sort": [
+                23
+            ],
+            "__typename": [
+                4
+            ]
+        },
+        "DiscoverSort": {},
+        "TitlePage": {
+            "items": [
+                1
+            ],
+            "hasMore": [
+                6
+            ],
+            "__typename": [
+                4
+            ]
+        },
         "MoreWithRow": {
             "person": [
-                10
+                11
             ],
             "becauseOf": [
                 1
@@ -545,10 +610,10 @@ export default {
                 4
             ],
             "subtitleSize": [
-                25
+                29
             ],
             "subtitleStyle": [
-                26
+                30
             ],
             "voiceBoost": [
                 6
@@ -608,7 +673,7 @@ export default {
                 4
             ],
             "tmdbKeyStatus": [
-                28
+                32
             ],
             "usesDefaultTmdbKey": [
                 6
@@ -721,10 +786,10 @@ export default {
                 6
             ],
             "settings": [
-                31
+                35
             ],
             "account": [
-                34
+                38
             ],
             "__typename": [
                 4
@@ -763,6 +828,9 @@ export default {
             "requireVpn": [
                 6
             ],
+            "linkedPhone": [
+                55
+            ],
             "__typename": [
                 4
             ]
@@ -773,7 +841,7 @@ export default {
                 2
             ],
             "kind": [
-                36
+                40
             ],
             "heading": [
                 4
@@ -791,7 +859,7 @@ export default {
                 1
             ],
             "episode": [
-                8
+                9
             ],
             "__typename": [
                 4
@@ -803,7 +871,7 @@ export default {
                 2
             ],
             "status": [
-                38
+                42
             ],
             "progress": [
                 5
@@ -821,7 +889,7 @@ export default {
                 1
             ],
             "episode": [
-                8
+                9
             ],
             "url": [
                 4
@@ -856,13 +924,13 @@ export default {
                 6
             ],
             "status": [
-                40
+                44
             ],
             "self": [
-                41
+                45
             ],
             "peers": [
-                41
+                45
             ],
             "__typename": [
                 4
@@ -870,7 +938,7 @@ export default {
         },
         "TogetherMessage": {
             "from": [
-                41
+                45
             ],
             "payload": [
                 4
@@ -881,10 +949,10 @@ export default {
         },
         "TogetherUpdate": {
             "room": [
-                42
+                46
             ],
             "message": [
-                43
+                47
             ],
             "__typename": [
                 4
@@ -914,7 +982,7 @@ export default {
                 }
             ],
             "episode": [
-                8,
+                9,
                 {
                     "id": [
                         2,
@@ -923,7 +991,7 @@ export default {
                 }
             ],
             "person": [
-                10,
+                11,
                 {
                     "id": [
                         2,
@@ -945,7 +1013,34 @@ export default {
                         3
                     ],
                     "filter": [
-                        20
+                        21
+                    ]
+                }
+            ],
+            "discover": [
+                24,
+                {
+                    "mediaType": [
+                        0,
+                        "MediaType!"
+                    ],
+                    "query": [
+                        4
+                    ],
+                    "filter": [
+                        22
+                    ],
+                    "page": [
+                        3
+                    ]
+                }
+            ],
+            "discoverGenres": [
+                4,
+                {
+                    "mediaType": [
+                        0,
+                        "MediaType!"
                     ]
                 }
             ],
@@ -967,7 +1062,7 @@ export default {
                 }
             ],
             "watchedActors": [
-                10,
+                11,
                 {
                     "profileId": [
                         2,
@@ -983,7 +1078,7 @@ export default {
                 }
             ],
             "moreWith": [
-                21,
+                25,
                 {
                     "profileId": [
                         2,
@@ -1024,7 +1119,7 @@ export default {
                         "MediaType!"
                     ],
                     "sort": [
-                        45
+                        49
                     ]
                 }
             ],
@@ -1036,13 +1131,13 @@ export default {
                         "MediaType!"
                     ],
                     "theme": [
-                        46,
+                        50,
                         "CatalogTheme!"
                     ]
                 }
             ],
             "catalogRows": [
-                47,
+                51,
                 {
                     "mediaType": [
                         0,
@@ -1058,7 +1153,7 @@ export default {
                 }
             ],
             "recommendations": [
-                19,
+                20,
                 {
                     "profileId": [
                         2,
@@ -1079,7 +1174,7 @@ export default {
                 }
             ],
             "recommendationRows": [
-                22,
+                26,
                 {
                     "profileId": [
                         2,
@@ -1094,7 +1189,7 @@ export default {
                 }
             ],
             "continueWatching": [
-                17,
+                18,
                 {
                     "profileId": [
                         2,
@@ -1106,7 +1201,7 @@ export default {
                 }
             ],
             "history": [
-                18,
+                19,
                 {
                     "profileId": [
                         2,
@@ -1139,7 +1234,7 @@ export default {
                 }
             ],
             "notifications": [
-                37,
+                41,
                 {
                     "profileId": [
                         2,
@@ -1160,7 +1255,7 @@ export default {
                 }
             ],
             "downloads": [
-                39,
+                43,
                 {
                     "profileId": [
                         2,
@@ -1172,10 +1267,10 @@ export default {
                 4
             ],
             "togetherRoom": [
-                42
+                46
             ],
             "subtitles": [
-                24,
+                28,
                 {
                     "mediaId": [
                         2,
@@ -1187,10 +1282,10 @@ export default {
                 }
             ],
             "profiles": [
-                23
+                27
             ],
             "settings": [
-                29
+                33
             ],
             "checkTmdbKey": [
                 6,
@@ -1202,13 +1297,83 @@ export default {
                 }
             ],
             "plugins": [
-                33
+                37
             ],
             "status": [
-                35
+                39
             ],
             "neoworksAccount": [
-                49
+                58
+            ],
+            "linkedTelevisions": [
+                56
+            ],
+            "phoneSignIn": [
+                53
+            ],
+            "__typename": [
+                4
+            ]
+        },
+        "PhoneSignIn": {
+            "waiting": [
+                6
+            ],
+            "failure": [
+                4
+            ],
+            "__typename": [
+                4
+            ]
+        },
+        "TelevisionSignIn": {
+            "television": [
+                56
+            ],
+            "page": [
+                4
+            ],
+            "__typename": [
+                4
+            ]
+        },
+        "LinkedPhone": {
+            "name": [
+                4
+            ],
+            "enabled": [
+                6
+            ],
+            "reachable": [
+                6
+            ],
+            "__typename": [
+                4
+            ]
+        },
+        "LinkedTelevision": {
+            "id": [
+                2
+            ],
+            "name": [
+                4
+            ],
+            "pairedAt": [
+                4
+            ],
+            "__typename": [
+                4
+            ]
+        },
+        "TelevisionPairing": {
+            "television": [
+                56
+            ],
+            "urls": [
+                4
+            ],
+            "body": [
+                4
             ],
             "__typename": [
                 4
@@ -1225,7 +1390,7 @@ export default {
                 4
             ],
             "lastSync": [
-                50
+                59
             ],
             "__typename": [
                 4
@@ -1254,7 +1419,7 @@ export default {
                 2
             ],
             "kind": [
-                51
+                60
             ],
             "url": [
                 4
@@ -1322,7 +1487,7 @@ export default {
                 }
             ],
             "resolveStream": [
-                15,
+                16,
                 {
                     "streamId": [
                         2,
@@ -1331,7 +1496,7 @@ export default {
                 }
             ],
             "resolveBestStream": [
-                15,
+                16,
                 {
                     "streamIds": [
                         2,
@@ -1340,7 +1505,7 @@ export default {
                 }
             ],
             "recordProgress": [
-                16,
+                17,
                 {
                     "profileId": [
                         2,
@@ -1446,7 +1611,7 @@ export default {
                 6
             ],
             "startDownload": [
-                39,
+                43,
                 {
                     "profileId": [
                         2,
@@ -1474,7 +1639,7 @@ export default {
                 6
             ],
             "hostTogether": [
-                42,
+                46,
                 {
                     "profileId": [
                         2,
@@ -1483,7 +1648,7 @@ export default {
                 }
             ],
             "joinTogether": [
-                42,
+                46,
                 {
                     "profileId": [
                         2,
@@ -1499,7 +1664,7 @@ export default {
                 6
             ],
             "adoptStream": [
-                13,
+                14,
                 {
                     "mediaId": [
                         2,
@@ -1528,7 +1693,7 @@ export default {
                 }
             ],
             "createProfile": [
-                23,
+                27,
                 {
                     "name": [
                         4,
@@ -1550,7 +1715,7 @@ export default {
                 }
             ],
             "updateProfile": [
-                23,
+                27,
                 {
                     "id": [
                         2,
@@ -1579,10 +1744,10 @@ export default {
                         4
                     ],
                     "subtitleSize": [
-                        25
+                        29
                     ],
                     "subtitleStyle": [
-                        26
+                        30
                     ],
                     "voiceBoost": [
                         6
@@ -1599,7 +1764,7 @@ export default {
                 }
             ],
             "verifyPin": [
-                27,
+                31,
                 {
                     "profileId": [
                         2,
@@ -1612,10 +1777,10 @@ export default {
                 }
             ],
             "updateSettings": [
-                29,
+                33,
                 {
                     "input": [
-                        30,
+                        34,
                         "SettingsInput!"
                     ]
                 }
@@ -1624,7 +1789,7 @@ export default {
                 6
             ],
             "setPluginEnabled": [
-                33,
+                37,
                 {
                     "name": [
                         4,
@@ -1637,20 +1802,20 @@ export default {
                 }
             ],
             "setPluginSettings": [
-                33,
+                37,
                 {
                     "name": [
                         4,
                         "String!"
                     ],
                     "values": [
-                        32,
+                        36,
                         "[PluginSettingInput!]!"
                     ]
                 }
             ],
             "loginPlugin": [
-                33,
+                37,
                 {
                     "name": [
                         4,
@@ -1667,7 +1832,7 @@ export default {
                 }
             ],
             "logoutPlugin": [
-                33,
+                37,
                 {
                     "name": [
                         4,
@@ -1676,7 +1841,7 @@ export default {
                 }
             ],
             "updatePlugins": [
-                55
+                64
             ],
             "startNeoworksSignIn": [
                 4,
@@ -1687,7 +1852,7 @@ export default {
                 }
             ],
             "completeNeoworksSignIn": [
-                49,
+                58,
                 {
                     "code": [
                         4,
@@ -1700,13 +1865,71 @@ export default {
                 }
             ],
             "signOutOfNeoworks": [
-                49
+                58
             ],
             "syncNeoworks": [
-                49
+                58
             ],
             "syncNeoworksSoon": [
                 6
+            ],
+            "offerPhonePairing": [
+                4
+            ],
+            "setStreamThroughPhone": [
+                6,
+                {
+                    "enabled": [
+                        6,
+                        "Boolean!"
+                    ]
+                }
+            ],
+            "unpairPhone": [
+                6
+            ],
+            "acceptTelevisionPairing": [
+                57,
+                {
+                    "link": [
+                        4,
+                        "String!"
+                    ]
+                }
+            ],
+            "unpairTelevision": [
+                6,
+                {
+                    "id": [
+                        2,
+                        "ID!"
+                    ]
+                }
+            ],
+            "signInThroughPhone": [
+                6
+            ],
+            "answerTelevisionSignIn": [
+                56,
+                {
+                    "code": [
+                        4,
+                        "String!"
+                    ],
+                    "state": [
+                        4,
+                        "String!"
+                    ]
+                }
+            ],
+            "declineTelevisionSignIn": [
+                6,
+                {
+                    "televisionId": [
+                        2,
+                        "ID!"
+                    ]
+                }
             ],
             "__typename": [
                 4
@@ -1728,7 +1951,7 @@ export default {
         },
         "PluginUpdateReport": {
             "updated": [
-                54
+                63
             ],
             "failed": [
                 4
@@ -1739,7 +1962,7 @@ export default {
         },
         "Subscription": {
             "streams": [
-                14,
+                15,
                 {
                     "id": [
                         2,
@@ -1748,10 +1971,16 @@ export default {
                 }
             ],
             "together": [
-                44
+                48
             ],
             "challenges": [
-                52
+                61
+            ],
+            "televisionStreaming": [
+                6
+            ],
+            "televisionSignIn": [
+                54
             ],
             "__typename": [
                 4

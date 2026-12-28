@@ -95,7 +95,7 @@ func (c *Client) Incr(ctx context.Context, key string, ttl time.Duration) (int64
 	if err != nil || row == nil {
 		return 0, err
 	}
-	return int64(db.AsInt(row["value"])), nil
+	return db.AsInt64(row["value"]), nil
 }
 
 // TTL returns the remaining lifetime of key; 0 when absent, expired, or
@@ -105,7 +105,7 @@ func (c *Client) TTL(ctx context.Context, key string) (time.Duration, error) {
 	if err != nil || row == nil || row["expires_at"] == nil {
 		return 0, err
 	}
-	remaining := time.Until(time.UnixMilli(int64(db.AsInt(row["expires_at"]))))
+	remaining := time.Until(time.UnixMilli(db.AsInt64(row["expires_at"])))
 	if remaining < 0 {
 		return 0, nil
 	}

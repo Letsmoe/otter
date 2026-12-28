@@ -38,6 +38,10 @@ export interface Title {
     logoPath: (Scalars['String'] | null)
     /** YouTube key of the trailer. */
     trailerKey: (Scalars['String'] | null)
+    /** YouTube trailers, teasers, clips and featurettes, trailers first. Empty until the detail was fetched. */
+    videos: TitleVideo[]
+    /** TMDB paths of scene stills (backdrops without text). Empty until the detail was fetched. */
+    scenePaths: Scalars['String'][]
     genres: Scalars['String'][]
     keywords: Scalars['String'][]
     /** False for titles only seen in lists; reading them through Query.title fetches the rest. */
@@ -57,6 +61,17 @@ export interface Title {
     /** Whether the profile gets news about this title: the Notify me bell's choice, else whether it is on My List. */
     notifying: Scalars['Boolean']
     __typename: 'Title'
+}
+
+
+/** One of a title's YouTube videos. */
+export interface TitleVideo {
+    /** YouTube video key. */
+    key: Scalars['String']
+    name: Scalars['String']
+    /** TMDB's type: Trailer, Teaser, Clip, Featurette or Behind the Scenes. */
+    type: Scalars['String']
+    __typename: 'TitleVideo'
 }
 
 export interface Season {
@@ -206,6 +221,16 @@ export interface Recommendation {
     __typename: 'Recommendation'
 }
 
+export type DiscoverSort = 'POPULAR' | 'TOP_RATED' | 'NEWEST'
+
+
+/** One page of titles; hasMore says whether the next page exists. A filtered page can be short or empty while more follow. */
+export interface TitlePage {
+    items: Title[]
+    hasMore: Scalars['Boolean']
+    __typename: 'TitlePage'
+}
+
 
 /** Titles featuring the lead actor of a title the profile rated well. */
 export interface MoreWithRow {
@@ -338,11 +363,13 @@ export interface Status {
     tmdbConfigured: Scalars['Boolean']
     /** False while the last TMDB request got no answer (offline, or a VPN or DNS filter blocks it). */
     tmdbReachable: Scalars['Boolean']
-    /** Whether the backend's traffic to the internet goes through a VPN. */
+    /** Whether the traffic to streaming sites goes through a VPN: the paired phone's while a TV streams through it. */
     vpnConnected: Scalars['Boolean']
     /** A VPN is up, but Otter's traffic skips it (e.g. Otter is excluded by the VPN's split tunnelling). */
     vpnBypassed: Scalars['Boolean']
     requireVpn: Scalars['Boolean']
+    /** The phone this TV is paired with; null without one. */
+    linkedPhone: (LinkedPhone | null)
     __typename: 'Status'
 }
 
@@ -445,6 +472,10 @@ export interface Query {
     person: (Person | null)
     /** TMDB search; results are stored as titles. */
     search: Title[]
+    /** Pages (from 1) through TMDB's matches for query, or without one through its catalog, narrowed by filter; results are stored as titles. */
+    discover: TitlePage
+    /** TMDB's genre names for movies or series, for Query.discover's genre filter. */
+    discoverGenres: Scalars['String'][]
     trending: Title[]
     /** Upcoming releases (soonest first), then recent ones (newest first). Series: currently airing. */
     newAndComingSoon: Title[]
@@ -487,7 +518,54 @@ export interface Query {
     status: Status
     /** The household's Neoworks account, which syncs profiles, history, lists, ratings and settings between devices. */
     neoworksAccount: NeoworksAccount
+    /** TVs paired with this phone, which stream through it; oldest first. */
+    linkedTelevisions: LinkedTelevision[]
+    /** TV: how signing in to Neoworks through the paired phone goes; null when it wasn't tried since the pairing. */
+    phoneSignIn: (PhoneSignIn | null)
     __typename: 'Query'
+}
+
+export interface PhoneSignIn {
+    /** The phone is asked and nobody has confirmed there yet. */
+    waiting: Scalars['Boolean']
+    /** Why it ended without an account; null while waiting and when it worked. */
+    failure: (Scalars['String'] | null)
+    __typename: 'PhoneSignIn'
+}
+
+
+/** A TV that asks its phone to sign it in to Neoworks. */
+export interface TelevisionSignIn {
+    television: LinkedTelevision
+    /** The TV's sign-in page, to open in the phone's browser. */
+    page: Scalars['String']
+    __typename: 'TelevisionSignIn'
+}
+
+
+/** The phone a TV is paired with. */
+export interface LinkedPhone {
+    name: Scalars['String']
+    /** Whether the TV's lookups and streams go through the phone. */
+    enabled: Scalars['Boolean']
+    reachable: Scalars['Boolean']
+    __typename: 'LinkedPhone'
+}
+
+export interface LinkedTelevision {
+    id: Scalars['ID']
+    name: Scalars['String']
+    pairedAt: Scalars['String']
+    __typename: 'LinkedTelevision'
+}
+
+
+/** What the phone app posts to the TV to finish pairing: body (JSON) to the first of urls that answers. */
+export interface TelevisionPairing {
+    television: LinkedTelevision
+    urls: Scalars['String'][]
+    body: Scalars['String']
+    __typename: 'TelevisionPairing'
 }
 
 export interface NeoworksAccount {
@@ -593,6 +671,22 @@ export interface Mutation {
     syncNeoworks: NeoworksAccount
     /** Starts a sync in the background and returns at once; the apps call it when they open. */
     syncNeoworksSoon: Scalars['Boolean']
+    /** TV: the link to show as a QR code for a phone to scan. Valid for 10 minutes and one phone; replaces an earlier one. */
+    offerPhonePairing: Scalars['String']
+    /** TV: whether lookups and streams go through the paired phone. */
+    setStreamThroughPhone: Scalars['Boolean']
+    /** TV: ends the pairing. */
+    unpairPhone: Scalars['Boolean']
+    /** Phone: accepts a scanned link and stores the TV. The app sends the answer; when the TV refuses it, unpair the TV again. */
+    acceptTelevisionPairing: TelevisionPairing
+    /** Phone: removes a paired TV and cuts its streams. */
+    unpairTelevision: Scalars['Boolean']
+    /** TV: asks the paired phone to sign this TV in to Neoworks; pairing does so on its own. Follow it with phoneSignIn and neoworksAccount. */
+    signInThroughPhone: Scalars['Boolean']
+    /** Phone: takes a sign-in callback for the TV that started it and returns that TV; null when it is the phone's own (completeNeoworksSignIn). */
+    answerTelevisionSignIn: (LinkedTelevision | null)
+    /** Phone: refuses to sign a TV in. */
+    declineTelevisionSignIn: Scalars['Boolean']
     __typename: 'Mutation'
 }
 
@@ -618,6 +712,10 @@ export interface Subscription {
     together: TogetherUpdate
     /** Bot checks to solve, for the phone app; while it listens, plugins that need solving are available. */
     challenges: Challenge
+    /** Phone: whether a paired TV streams through it, now and on every change. */
+    televisionStreaming: Scalars['Boolean']
+    /** Phone: the TV that waits to be signed in to Neoworks, now and on every change; null when none does. */
+    televisionSignIn: (TelevisionSignIn | null)
     __typename: 'Subscription'
 }
 
@@ -646,6 +744,10 @@ export interface TitleGenqlSelection{
     logoPath?: boolean | number
     /** YouTube key of the trailer. */
     trailerKey?: boolean | number
+    /** YouTube trailers, teasers, clips and featurettes, trailers first. Empty until the detail was fetched. */
+    videos?: TitleVideoGenqlSelection
+    /** TMDB paths of scene stills (backdrops without text). Empty until the detail was fetched. */
+    scenePaths?: boolean | number
     genres?: boolean | number
     keywords?: boolean | number
     /** False for titles only seen in lists; reading them through Query.title fetches the rest. */
@@ -664,6 +766,18 @@ export interface TitleGenqlSelection{
     inWatchlist?: { __args: {profileId: Scalars['ID']} }
     /** Whether the profile gets news about this title: the Notify me bell's choice, else whether it is on My List. */
     notifying?: { __args: {profileId: Scalars['ID']} }
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
+
+/** One of a title's YouTube videos. */
+export interface TitleVideoGenqlSelection{
+    /** YouTube video key. */
+    key?: boolean | number
+    name?: boolean | number
+    /** TMDB's type: Trailer, Teaser, Clip, Featurette or Behind the Scenes. */
+    type?: boolean | number
     __typename?: boolean | number
     __scalar?: boolean | number
 }
@@ -833,6 +947,21 @@ export interface RecommendationGenqlSelection{
 export interface TitleFilter {minRating?: (Scalars['Float'] | null),minRuntime?: (Scalars['Int'] | null),maxRuntime?: (Scalars['Int'] | null),minSeasons?: (Scalars['Int'] | null),maxSeasons?: (Scalars['Int'] | null)}
 
 
+/** Narrows Query.discover; omitted fields don't filter. Years are release (movies) or first air (series) years, runtime is in minutes. */
+export interface DiscoverFilter {genre?: (Scalars['String'] | null),minYear?: (Scalars['Int'] | null),maxYear?: (Scalars['Int'] | null),minRating?: (Scalars['Float'] | null),minRuntime?: (Scalars['Int'] | null),maxRuntime?: (Scalars['Int'] | null),minSeasons?: (Scalars['Int'] | null),maxSeasons?: (Scalars['Int'] | null),
+/** Only applies without a query; search results keep TMDB's relevance order. */
+sort?: (DiscoverSort | null)}
+
+
+/** One page of titles; hasMore says whether the next page exists. A filtered page can be short or empty while more follow. */
+export interface TitlePageGenqlSelection{
+    items?: TitleGenqlSelection
+    hasMore?: boolean | number
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
+
 /** Titles featuring the lead actor of a title the profile rated well. */
 export interface MoreWithRowGenqlSelection{
     person?: PersonGenqlSelection
@@ -971,11 +1100,13 @@ export interface StatusGenqlSelection{
     tmdbConfigured?: boolean | number
     /** False while the last TMDB request got no answer (offline, or a VPN or DNS filter blocks it). */
     tmdbReachable?: boolean | number
-    /** Whether the backend's traffic to the internet goes through a VPN. */
+    /** Whether the traffic to streaming sites goes through a VPN: the paired phone's while a TV streams through it. */
     vpnConnected?: boolean | number
     /** A VPN is up, but Otter's traffic skips it (e.g. Otter is excluded by the VPN's split tunnelling). */
     vpnBypassed?: boolean | number
     requireVpn?: boolean | number
+    /** The phone this TV is paired with; null without one. */
+    linkedPhone?: LinkedPhoneGenqlSelection
     __typename?: boolean | number
     __scalar?: boolean | number
 }
@@ -1074,6 +1205,10 @@ export interface QueryGenqlSelection{
     person?: (PersonGenqlSelection & { __args: {id: Scalars['ID']} })
     /** TMDB search; results are stored as titles. */
     search?: (TitleGenqlSelection & { __args: {query: Scalars['String'], mediaType?: (MediaType | null), limit?: (Scalars['Int'] | null), filter?: (TitleFilter | null)} })
+    /** Pages (from 1) through TMDB's matches for query, or without one through its catalog, narrowed by filter; results are stored as titles. */
+    discover?: (TitlePageGenqlSelection & { __args: {mediaType: MediaType, query?: (Scalars['String'] | null), filter?: (DiscoverFilter | null), page?: (Scalars['Int'] | null)} })
+    /** TMDB's genre names for movies or series, for Query.discover's genre filter. */
+    discoverGenres?: { __args: {mediaType: MediaType} }
     trending?: (TitleGenqlSelection & { __args?: {mediaType?: (MediaType | null)} })
     /** Upcoming releases (soonest first), then recent ones (newest first). Series: currently airing. */
     newAndComingSoon?: (TitleGenqlSelection & { __args: {mediaType: MediaType} })
@@ -1116,6 +1251,58 @@ export interface QueryGenqlSelection{
     status?: StatusGenqlSelection
     /** The household's Neoworks account, which syncs profiles, history, lists, ratings and settings between devices. */
     neoworksAccount?: NeoworksAccountGenqlSelection
+    /** TVs paired with this phone, which stream through it; oldest first. */
+    linkedTelevisions?: LinkedTelevisionGenqlSelection
+    /** TV: how signing in to Neoworks through the paired phone goes; null when it wasn't tried since the pairing. */
+    phoneSignIn?: PhoneSignInGenqlSelection
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
+export interface PhoneSignInGenqlSelection{
+    /** The phone is asked and nobody has confirmed there yet. */
+    waiting?: boolean | number
+    /** Why it ended without an account; null while waiting and when it worked. */
+    failure?: boolean | number
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
+
+/** A TV that asks its phone to sign it in to Neoworks. */
+export interface TelevisionSignInGenqlSelection{
+    television?: LinkedTelevisionGenqlSelection
+    /** The TV's sign-in page, to open in the phone's browser. */
+    page?: boolean | number
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
+
+/** The phone a TV is paired with. */
+export interface LinkedPhoneGenqlSelection{
+    name?: boolean | number
+    /** Whether the TV's lookups and streams go through the phone. */
+    enabled?: boolean | number
+    reachable?: boolean | number
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
+export interface LinkedTelevisionGenqlSelection{
+    id?: boolean | number
+    name?: boolean | number
+    pairedAt?: boolean | number
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
+
+/** What the phone app posts to the TV to finish pairing: body (JSON) to the first of urls that answers. */
+export interface TelevisionPairingGenqlSelection{
+    television?: LinkedTelevisionGenqlSelection
+    urls?: boolean | number
+    body?: boolean | number
     __typename?: boolean | number
     __scalar?: boolean | number
 }
@@ -1224,6 +1411,22 @@ export interface MutationGenqlSelection{
     syncNeoworks?: NeoworksAccountGenqlSelection
     /** Starts a sync in the background and returns at once; the apps call it when they open. */
     syncNeoworksSoon?: boolean | number
+    /** TV: the link to show as a QR code for a phone to scan. Valid for 10 minutes and one phone; replaces an earlier one. */
+    offerPhonePairing?: boolean | number
+    /** TV: whether lookups and streams go through the paired phone. */
+    setStreamThroughPhone?: { __args: {enabled: Scalars['Boolean']} }
+    /** TV: ends the pairing. */
+    unpairPhone?: boolean | number
+    /** Phone: accepts a scanned link and stores the TV. The app sends the answer; when the TV refuses it, unpair the TV again. */
+    acceptTelevisionPairing?: (TelevisionPairingGenqlSelection & { __args: {link: Scalars['String']} })
+    /** Phone: removes a paired TV and cuts its streams. */
+    unpairTelevision?: { __args: {id: Scalars['ID']} }
+    /** TV: asks the paired phone to sign this TV in to Neoworks; pairing does so on its own. Follow it with phoneSignIn and neoworksAccount. */
+    signInThroughPhone?: boolean | number
+    /** Phone: takes a sign-in callback for the TV that started it and returns that TV; null when it is the phone's own (completeNeoworksSignIn). */
+    answerTelevisionSignIn?: (LinkedTelevisionGenqlSelection & { __args: {code: Scalars['String'], state: Scalars['String']} })
+    /** Phone: refuses to sign a TV in. */
+    declineTelevisionSignIn?: { __args: {televisionId: Scalars['ID']} }
     __typename?: boolean | number
     __scalar?: boolean | number
 }
@@ -1252,6 +1455,10 @@ export interface SubscriptionGenqlSelection{
     together?: TogetherUpdateGenqlSelection
     /** Bot checks to solve, for the phone app; while it listens, plugins that need solving are available. */
     challenges?: ChallengeGenqlSelection
+    /** Phone: whether a paired TV streams through it, now and on every change. */
+    televisionStreaming?: boolean | number
+    /** Phone: the TV that waits to be signed in to Neoworks, now and on every change; null when none does. */
+    televisionSignIn?: TelevisionSignInGenqlSelection
     __typename?: boolean | number
     __scalar?: boolean | number
 }
@@ -1261,6 +1468,14 @@ export interface SubscriptionGenqlSelection{
     export const isTitle = (obj?: { __typename?: any } | null): obj is Title => {
       if (!obj?.__typename) throw new Error('__typename is missing in "isTitle"')
       return Title_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
+    const TitleVideo_possibleTypes: string[] = ['TitleVideo']
+    export const isTitleVideo = (obj?: { __typename?: any } | null): obj is TitleVideo => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isTitleVideo"')
+      return TitleVideo_possibleTypes.includes(obj.__typename)
     }
     
 
@@ -1365,6 +1580,14 @@ export interface SubscriptionGenqlSelection{
     export const isRecommendation = (obj?: { __typename?: any } | null): obj is Recommendation => {
       if (!obj?.__typename) throw new Error('__typename is missing in "isRecommendation"')
       return Recommendation_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
+    const TitlePage_possibleTypes: string[] = ['TitlePage']
+    export const isTitlePage = (obj?: { __typename?: any } | null): obj is TitlePage => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isTitlePage"')
+      return TitlePage_possibleTypes.includes(obj.__typename)
     }
     
 
@@ -1513,6 +1736,46 @@ export interface SubscriptionGenqlSelection{
     
 
 
+    const PhoneSignIn_possibleTypes: string[] = ['PhoneSignIn']
+    export const isPhoneSignIn = (obj?: { __typename?: any } | null): obj is PhoneSignIn => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isPhoneSignIn"')
+      return PhoneSignIn_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
+    const TelevisionSignIn_possibleTypes: string[] = ['TelevisionSignIn']
+    export const isTelevisionSignIn = (obj?: { __typename?: any } | null): obj is TelevisionSignIn => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isTelevisionSignIn"')
+      return TelevisionSignIn_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
+    const LinkedPhone_possibleTypes: string[] = ['LinkedPhone']
+    export const isLinkedPhone = (obj?: { __typename?: any } | null): obj is LinkedPhone => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isLinkedPhone"')
+      return LinkedPhone_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
+    const LinkedTelevision_possibleTypes: string[] = ['LinkedTelevision']
+    export const isLinkedTelevision = (obj?: { __typename?: any } | null): obj is LinkedTelevision => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isLinkedTelevision"')
+      return LinkedTelevision_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
+    const TelevisionPairing_possibleTypes: string[] = ['TelevisionPairing']
+    export const isTelevisionPairing = (obj?: { __typename?: any } | null): obj is TelevisionPairing => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isTelevisionPairing"')
+      return TelevisionPairing_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
     const NeoworksAccount_possibleTypes: string[] = ['NeoworksAccount']
     export const isNeoworksAccount = (obj?: { __typename?: any } | null): obj is NeoworksAccount => {
       if (!obj?.__typename) throw new Error('__typename is missing in "isNeoworksAccount"')
@@ -1572,6 +1835,12 @@ export const enumMediaType = {
    MOVIE: 'MOVIE' as const,
    SERIES: 'SERIES' as const,
    EPISODE: 'EPISODE' as const
+}
+
+export const enumDiscoverSort = {
+   POPULAR: 'POPULAR' as const,
+   TOP_RATED: 'TOP_RATED' as const,
+   NEWEST: 'NEWEST' as const
 }
 
 export const enumSubtitleSize = {

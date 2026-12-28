@@ -51,7 +51,8 @@ private const val OVERVIEW_COLLAPSED_LINES = 3
 
 /**
  * Netflix's episode rows: still with a play badge and progress, "1. Name", runtime and a
- * download slot, the description underneath. [downloadButton] gets the episode id and its label.
+ * download slot, the description underneath. [downloadButton] gets the episode id and its label;
+ * [onOverviewExpanded] hears when an episode's description is opened or folded.
  */
 @Composable
 fun EpisodeList(
@@ -60,10 +61,11 @@ fun EpisodeList(
     onShare: (SeasonEpisode) -> Unit,
     modifier: Modifier = Modifier,
     downloadButton: @Composable (mediaId: String, label: String) -> Unit = { _, _ -> },
+    onOverviewExpanded: (SeasonEpisode, Boolean) -> Unit = { _, _ -> },
 ) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(20.dp)) {
         for (episode in episodes) {
-            EpisodeRow(episode, onPlay, onShare, downloadButton)
+            EpisodeRow(episode, onPlay, onShare, downloadButton, onOverviewExpanded)
         }
     }
 }
@@ -74,6 +76,7 @@ private fun EpisodeRow(
     onPlay: (SeasonEpisode) -> Unit,
     onShare: (SeasonEpisode) -> Unit,
     downloadButton: @Composable (mediaId: String, label: String) -> Unit,
+    onOverviewExpanded: (SeasonEpisode, Boolean) -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -93,15 +96,16 @@ private fun EpisodeRow(
             )
             downloadButton(episode.id, "${episode.code} ${episode.displayName}")
         }
-        if (!episode.overview.isNullOrEmpty()) {
-            EpisodeOverview(episode.overview)
+        val overview = episode.overview
+        if (!overview.isNullOrEmpty()) {
+            EpisodeOverview(overview) { expanded -> onOverviewExpanded(episode, expanded) }
         }
     }
 }
 
-// Tapping the description shows all of it, tapping again folds it back.
+// Tapping the description shows all of it, tapping again folds it back; [onExpandedChange] hears both.
 @Composable
-private fun EpisodeOverview(overview: String) {
+private fun EpisodeOverview(overview: String, onExpandedChange: (Boolean) -> Unit) {
     var expanded by remember(overview) { mutableStateOf(false) }
     var maxLines = OVERVIEW_COLLAPSED_LINES
     if (expanded) {
@@ -116,7 +120,10 @@ private fun EpisodeOverview(overview: String) {
         overflow = TextOverflow.Ellipsis,
         modifier = Modifier
             .animateContentSize()
-            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { expanded = !expanded },
+            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {
+                expanded = !expanded
+                onExpandedChange(expanded)
+            },
     )
 }
 
@@ -130,22 +137,11 @@ private fun EpisodeStill(episode: SeasonEpisode, onClick: () -> Unit) {
         Box(Modifier.align(Alignment.Center).size(36.dp).frostedGlass(CircleShape), contentAlignment = Alignment.Center) {
             Icon(PhosphorIcons.Fill.Play, contentDescription = "Play ${episode.displayName}", modifier = Modifier.size(16.dp))
         }
-        if (episode.progress != null) {
+        val progress = episode.progress
+        if (progress != null) {
             Box(Modifier.align(Alignment.BottomStart).fillMaxWidth().height(4.dp).background(Color.White.copy(alpha = 0.2f))) {
-                Box(Modifier.fillMaxHeight().fillMaxWidth(episode.progress).background(OtterColors.baseContent))
+                Box(Modifier.fillMaxHeight().fillMaxWidth(progress).background(OtterColors.baseContent))
             }
         }
     }
-}
-
-/** "2h 5m" or "45m". */
-fun formatRuntime(minutes: Int?): String? {
-    if (minutes == null || minutes <= 0) {
-        return null
-    }
-    val hours = minutes / 60
-    if (hours == 0) {
-        return "${minutes % 60}m"
-    }
-    return "${hours}h ${minutes % 60}m"
 }

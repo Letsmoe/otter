@@ -124,6 +124,26 @@ describe('Watch Together invites', () => {
 	});
 });
 
+describe('the TV app link', () => {
+	test('downloads the newest release, with or without a slash', async () => {
+		for (const path of ['/tv', '/tv/']) {
+			const response = await visit(path);
+			expect(response.status).toBe(302);
+			expect(response.headers.get('Location')).toBe('https://github.com/Letsmoe/otter/releases/latest/download/tv-otter.apk');
+		}
+	});
+});
+
+describe('a TV pairing code', () => {
+	test('opens in Otter with the fragment the page adds', async () => {
+		const response = await visit('/pair/');
+		const page = await response.text();
+		expect(response.status).toBe(200);
+		expect(page).toContain('intent://otter.letsmoe.com/pair/#Intent;scheme=https;package=com.letsmoe.otter;');
+		expect(page).toContain("location.hash + '#Intent;'");
+	});
+});
+
 describe('the sign-in callback', () => {
 	const nasOrigin = btoa('http://nas.local:3000').replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '');
 
