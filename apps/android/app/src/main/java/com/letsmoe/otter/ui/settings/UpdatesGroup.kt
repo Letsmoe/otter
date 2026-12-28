@@ -19,7 +19,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.letsmoe.otter.BuildConfig
+import com.letsmoe.otter.core.BuildConfig
 import com.letsmoe.otter.ui.components.FilterSelect
 import com.letsmoe.otter.ui.components.PillButton
 import com.letsmoe.otter.updates.AppRelease

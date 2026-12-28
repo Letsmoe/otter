@@ -3,7 +3,7 @@ package com.letsmoe.otter.updates
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.core.content.edit
-import com.letsmoe.otter.BuildConfig
+import com.letsmoe.otter.core.BuildConfig
 
 /**
  * Where updates come from. Release: the latest GitHub release. Nightly: the rolling "nightly"
@@ -14,21 +14,44 @@ enum class UpdateChannel(val label: String, val releasePath: String) {
     NIGHTLY("Nightly", "releases/tags/nightly"),
 }
 
-/** The chosen update channel, saved on this device only. */
+/** The TV app's file in every release; otter.letsmoe.com/tv links to it by this name (apps/share). */
+private const val TELEVISION_APK = "tv-otter.apk"
+
+/** The app to update: a release carries an APK for each. */
+enum class UpdatedApp {
+    PHONE,
+    TELEVISION;
+
+    /** Whether a release's file called [assetName] is this app's APK. */
+    fun owns(assetName: String): Boolean {
+        if (this == TELEVISION) {
+            return assetName == TELEVISION_APK
+        }
+        return assetName.endsWith(".apk") && assetName != TELEVISION_APK
+    }
+}
+
+/** What this install updates, and its chosen update channel, saved on this device only. */
 object UpdateSettings {
 
     private const val PREFERENCES = "updates"
     private const val KEY_CHANNEL = "channel"
 
     private lateinit var preferences: SharedPreferences
+    lateinit var app: UpdatedApp
+        private set
 
-    fun initialize(context: Context) {
+    fun initialize(context: Context, app: UpdatedApp) {
+        this.app = app
         preferences = context.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
     }
 
-    /** Defaults to the channel of the installed build. */
+    /** Defaults to the channel of the installed build; the TV app is only published on releases. */
     var channel: UpdateChannel
         get() {
+            if (app == UpdatedApp.TELEVISION) {
+                return UpdateChannel.RELEASE
+            }
             val stored = preferences.getString(KEY_CHANNEL, null)
             return UpdateChannel.entries.firstOrNull { option -> option.name == stored } ?: installedChannel()
         }
@@ -46,7 +69,7 @@ object UpdateSettings {
 
 private val buildNumberPattern = Regex("-build(\\d+)\\.apk$")
 
-/** CI names APKs "otter-v1.2.0-build57.apk"; the number is the CI run that built it. Null for older names. */
+/** CI names phone APKs "otter-v1.2.0-build57.apk"; the number is the CI run that built it. Null for other names. */
 fun buildNumberOf(assetName: String): Int? {
     val match = buildNumberPattern.find(assetName) ?: return null
     return match.groupValues[1].toIntOrNull()

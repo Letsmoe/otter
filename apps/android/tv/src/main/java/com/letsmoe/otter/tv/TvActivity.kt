@@ -6,6 +6,7 @@ import androidx.activity.compose.setContent
 import com.letsmoe.otter.neoworks.NeoworksSync
 import com.letsmoe.otter.tv.theme.OtterTvTheme
 import com.letsmoe.otter.tv.ui.TvApp
+import com.letsmoe.otter.updates.AppUpdater
 
 class TvActivity : ComponentActivity() {
 
@@ -18,9 +19,10 @@ class TvActivity : ComponentActivity() {
         }
     }
 
-    // Back in front: pick up what other devices changed meanwhile.
+    // Back in front: pick up what other devices changed and what was released meanwhile.
     override fun onStart() {
         super.onStart()
         NeoworksSync.soon()
+        AppUpdater.checkForUpdate()
     }
 }

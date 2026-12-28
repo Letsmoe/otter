@@ -20,7 +20,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -70,7 +69,8 @@ fun SettingsScreen() {
         SwitchRow("Send error reports", "Crashes and failures go to the developers", viewModel.errorReporting, viewModel::toggleErrorReporting)
         GroupTitle("Profile")
         ValueRow("Switch profile", "Back to who's watching", ProfileSession.activeProfile.value?.name.orEmpty(), ProfileSession::logout)
-        VersionLine()
+        GroupTitle("App")
+        UpdateRow()
     }
 }
 
@@ -137,16 +137,4 @@ internal fun SwitchIndicator(checked: Boolean) {
     ) {
         Box(Modifier.padding(start = offset).size(KNOB_SIZE).background(Color.White, CircleShape))
     }
-}
-
-@Composable
-private fun VersionLine() {
-    val context = LocalContext.current
-    val versionName = context.packageManager.getPackageInfo(context.packageName, 0).versionName.orEmpty()
-    Text(
-        "Otter $versionName",
-        fontSize = TvType.caption,
-        color = TvColors.neutralContent,
-        modifier = Modifier.padding(top = 18.dp),
-    )
 }

@@ -14,6 +14,9 @@ export interface Environment {
 	ANDROID_CERT_FINGERPRINTS: string;
 }
 
+/** The newest release's TV app; android.yml attaches it under this name. */
+const televisionApkUrl = 'https://github.com/Letsmoe/otter/releases/latest/download/tv-otter.apk';
+
 export function assetLinks(fingerprints: string): object[] | null {
 	const certificateFingerprints = fingerprints
 		.split(',')
@@ -46,6 +49,10 @@ export default {
 		}
 		if (url.pathname === '/auth/callback') {
 			return answerSignInCallback(url);
+		}
+		// Typed by hand into Downloader on a Fire TV stick.
+		if (url.pathname === '/tv' || url.pathname === '/tv/') {
+			return new Response(null, { status: 302, headers: { Location: televisionApkUrl, 'Cache-Control': 'no-store' } });
 		}
 		if (url.pathname === '/pair/') {
 			return html(renderPairingPage(url), 200);

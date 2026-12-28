@@ -17,6 +17,19 @@ android {
         versionName = providers.environmentVariable("OTTER_VERSION_NAME").orElse("0.0.0").get()
     }
 
+    // CI signs with the phone app's fixed key, so released APKs install over each other; local builds keep the debug key.
+    val releaseKeystore = providers.environmentVariable("OTTER_KEYSTORE_FILE").orNull
+    if (releaseKeystore != null) {
+        signingConfigs {
+            create("otter") {
+                storeFile = file(releaseKeystore)
+                storePassword = providers.environmentVariable("OTTER_KEYSTORE_PASSWORD").get()
+                keyAlias = "otter"
+                keyPassword = providers.environmentVariable("OTTER_KEYSTORE_PASSWORD").get()
+            }
+        }
+    }
+
     buildFeatures {
         compose = true
     }
@@ -27,6 +40,9 @@ android {
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfig = signingConfigs.getByName("debug")
+            if (releaseKeystore != null) {
+                signingConfig = signingConfigs.getByName("otter")
+            }
             // armeabi-v7a is for Fire TV sticks, which only run 32-bit apps; the x86 backends are for emulators.
             ndk {
                 abiFilters += listOf("arm64-v8a", "armeabi-v7a")

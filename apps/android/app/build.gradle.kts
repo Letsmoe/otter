@@ -28,13 +28,7 @@ android {
         // builds, so users can switch between both channels (Android only refuses lower codes).
         versionCode = providers.environmentVariable("OTTER_VERSION_CODE").orElse("1").get().toInt()
         versionName = providers.environmentVariable("OTTER_VERSION_NAME").orElse("0.0.0").get()
-        // The CI run that built this APK; the updater compares it with the build number in APK names.
-        buildConfigField("int", "BUILD_NUMBER", providers.environmentVariable("OTTER_BUILD_NUMBER").orElse("0").get())
-        // "release" or "nightly": the update channel this APK was published on (CI sets it).
-        buildConfigField("String", "UPDATE_CHANNEL", "\"${providers.environmentVariable("OTTER_UPDATE_CHANNEL").orElse("release").get()}\"")
-        // Backend ports are in :core's BuildConfig.
-        // GitHub repository whose releases the in-app updater installs.
-        buildConfigField("String", "UPDATE_REPOSITORY", "\"Letsmoe/otter\"")
+        // Backend ports and what the updater needs are in :core's BuildConfig.
     }
 
     // CI signs with one fixed key so released APKs install over each other; local builds keep the debug key.

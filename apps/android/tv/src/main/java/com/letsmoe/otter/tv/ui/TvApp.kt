@@ -19,6 +19,7 @@ import com.letsmoe.otter.tv.ui.title.VideoScreen
 import com.letsmoe.otter.tv.ui.profiles.ProfileGateScreen
 import com.letsmoe.otter.tv.ui.title.TitleNavigation
 import com.letsmoe.otter.tv.ui.title.TitleScreen
+import com.letsmoe.otter.tv.ui.updates.UpdatePrompt
 import com.letsmoe.otter.ui.media.RailItem
 import com.letsmoe.otter.ui.title.LinkedEpisode
 
@@ -92,6 +93,10 @@ private fun TvNavigation() {
     val current = stack.last()
     savedStates.SaveableStateProvider(current.key) {
         RouteContent(current, navigator)
+    }
+    // Only over home, so it never interrupts a film.
+    if (current == TvRoute.Home) {
+        UpdatePrompt()
     }
 }
 

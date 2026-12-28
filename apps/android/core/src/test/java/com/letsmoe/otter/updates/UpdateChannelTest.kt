@@ -20,6 +20,22 @@ class UpdateChannelTest {
     }
 
     @Test
+    fun eachAppTakesItsOwnApk() {
+        assertTrue(UpdatedApp.PHONE.owns("otter-v0.0.8-build90.apk"))
+        assertTrue(UpdatedApp.PHONE.owns("otter-nightly-build91.apk"))
+        assertFalse(UpdatedApp.PHONE.owns("tv-otter.apk"))
+        assertFalse(UpdatedApp.PHONE.owns("checksums.txt"))
+        assertTrue(UpdatedApp.TELEVISION.owns("tv-otter.apk"))
+        assertFalse(UpdatedApp.TELEVISION.owns("otter-v0.0.8-build90.apk"))
+    }
+
+    @Test
+    fun theTvAppComparesByVersionAsItsApkHasNoBuildNumber() {
+        assertTrue(isNewerThanInstalled(release("v0.0.9", buildNumberOf("tv-otter.apk")), 90, "0.0.8"))
+        assertFalse(isNewerThanInstalled(release("v0.0.8", buildNumberOf("tv-otter.apk")), 90, "0.0.8"))
+    }
+
+    @Test
     fun knownBuildsCompareByBuildNumber() {
         assertTrue(isNewerThanInstalled(release("nightly", 61, UpdateChannel.NIGHTLY), 57, "0.0.4"))
         assertFalse(isNewerThanInstalled(release("v0.0.5", 50), 57, "0.0.4"))

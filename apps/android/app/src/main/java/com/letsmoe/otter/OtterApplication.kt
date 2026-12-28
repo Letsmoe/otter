@@ -20,6 +20,7 @@ import com.letsmoe.otter.neoworks.WelcomeChoice
 import com.letsmoe.otter.televisions.PairedTelevisions
 import com.letsmoe.otter.televisions.TelevisionSignIns
 import com.letsmoe.otter.updates.UpdateSettings
+import com.letsmoe.otter.updates.UpdatedApp
 import com.letsmoe.otter.vpn.VpnStatusStore
 
 /** Starts the on-device backend and restores the active profile once per app process, before any activity. */
@@ -33,7 +34,7 @@ class OtterApplication : Application() {
         EmbeddedBackend(this).start()
         ServerSettings.initialize(this)
         PlaybackSettings.initialize(this)
-        UpdateSettings.initialize(this)
+        UpdateSettings.initialize(this, UpdatedApp.PHONE)
         WelcomeChoice.initialize(this)
         ProfileSession.initialize(this)
         LocalNetworkRouting.initialize(this)
