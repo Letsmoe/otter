@@ -64,5 +64,7 @@ fun PreviewTrailer(
     }
     LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) { player.pause() }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { player.play() }
-    ContentFrame(player, modifier, surfaceType = SURFACE_TYPE_TEXTURE_VIEW, contentScale = contentScale)
+    // The default shutter is an opaque black box that ignores [modifier]'s alpha: it would hide the
+    // poster behind the trailer until the first frame.
+    ContentFrame(player, modifier, surfaceType = SURFACE_TYPE_TEXTURE_VIEW, contentScale = contentScale, shutter = {})
 }

@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -55,6 +56,7 @@ private val HEADER_WIDTH = 440.dp
 private const val OVERVIEW_FOLDED_LINES = 3
 // Unfolded, the description still leaves the header room under the top bar.
 private const val OVERVIEW_UNFOLDED_LINES = 12
+private val OVERVIEW_TEXT_INSET = 8.dp
 
 /**
  * Title, facts, the description (Up from the buttons focuses it, OK unfolds it), the credits,
@@ -93,8 +95,8 @@ private fun Overview(overview: String?) {
         focusedScale = 1.02f,
         containerColor = Color.Transparent,
         focusedContainerColor = Color.White.copy(alpha = 0.1f),
-        // The text stays where it is; the padding only gives the focus ring room around it.
-        modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
+        // Moved left by the text's own padding, which gives the focus ring room: the text lines up with the rest.
+        modifier = Modifier.offset(x = -OVERVIEW_TEXT_INSET).fillMaxWidth().padding(vertical = 2.dp),
     ) {
         Text(
             overview,
@@ -103,7 +105,7 @@ private fun Overview(overview: String?) {
             color = Color.White.copy(alpha = 0.85f),
             maxLines = maxLines,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp).animateContentSize(),
+            modifier = Modifier.padding(horizontal = OVERVIEW_TEXT_INSET, vertical = 6.dp).animateContentSize(),
         )
     }
 }
