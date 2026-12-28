@@ -5,6 +5,17 @@ import (
 	"testing"
 )
 
+// Fails only in a 32-bit build (GOARCH=386 go test ./internal/tmdb).
+func TestMovieDetailReadsBillionsOnA32BitDevice(t *testing.T) {
+	var detail MovieDetail
+	if err := json.Unmarshal([]byte(`{"id": 969681, "budget": 225000000, "revenue": 2541099782}`), &detail); err != nil {
+		t.Fatalf("unmarshal movie detail: %v", err)
+	}
+	if detail.Revenue != 2541099782 {
+		t.Fatalf("revenue = %d", detail.Revenue)
+	}
+}
+
 // TestSeriesDetailSeasons verifies the series detail parses the `seasons` array
 // (GET /tv/{id}) that drives canonical season creation.
 func TestSeriesDetailSeasons(t *testing.T) {
