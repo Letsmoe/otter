@@ -27,9 +27,9 @@ android {
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfig = signingConfigs.getByName("debug")
-            // The x86_64 backend is only for emulators.
+            // armeabi-v7a is for Fire TV sticks, which only run 32-bit apps; the x86 backends are for emulators.
             ndk {
-                abiFilters += "arm64-v8a"
+                abiFilters += listOf("arm64-v8a", "armeabi-v7a")
             }
         }
     }
