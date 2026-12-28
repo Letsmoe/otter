@@ -47,11 +47,20 @@ private fun vpnLook(status: VpnStatus): VpnLook? {
     if (!status.known) {
         return null
     }
+    if (status.phoneUnreachable) {
+        return VpnLook("Phone not reachable", TvColors.error)
+    }
+    if (status.connected && status.throughPhone) {
+        return VpnLook("Phone's VPN on", TvColors.success)
+    }
     if (status.connected) {
         return VpnLook("VPN on", TvColors.success)
     }
     if (status.bypassed) {
         return VpnLook("VPN skips Otter", TvColors.warning)
+    }
+    if (status.required && status.throughPhone) {
+        return VpnLook("Phone's VPN off", TvColors.error)
     }
     if (status.required) {
         return VpnLook("No VPN", TvColors.error)

@@ -7,6 +7,7 @@ import (
 	"github.com/Letsmoe/otter/internal/library"
 	"github.com/Letsmoe/otter/internal/neoworks"
 	"github.com/Letsmoe/otter/internal/notify"
+	"github.com/Letsmoe/otter/internal/phonelink"
 	"github.com/Letsmoe/otter/internal/plugins"
 	"github.com/Letsmoe/otter/internal/pluginstore"
 	"github.com/Letsmoe/otter/internal/profiles"
@@ -47,6 +48,8 @@ type Services struct {
 	Neoworks *neoworks.Service
 	// Challenges are sites' bot checks the phone app solves in a WebView.
 	Challenges *challenge.Service
+	// PhoneLink pairs a TV with a phone its streams go through.
+	PhoneLink *phonelink.Service
 }
 
 // Resolver is the root gqlgen resolver.

@@ -18,6 +18,8 @@ android {
         buildConfigField("int", "BACKEND_LAN_PORT", "47834")
         // Loopback only: the phone's encoder that draws captions and hints into the TV's picture.
         buildConfigField("int", "OVERLAY_PORT", "47835")
+        // Set when building for the TV emulator: the "ip:port" of the computer that forwards to its LAN port.
+        buildConfigField("String", "PAIRING_ADDRESS", "\"${providers.environmentVariable("OTTER_PAIRING_ADDRESS").orElse("").get()}\"")
     }
 
     buildFeatures {

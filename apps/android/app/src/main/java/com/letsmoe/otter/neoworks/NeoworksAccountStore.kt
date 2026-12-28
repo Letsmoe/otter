@@ -11,8 +11,8 @@ import com.letsmoe.otter.graphql.NeoworksAccountQuery
 import com.letsmoe.otter.graphql.SignOutOfNeoworksMutation
 import com.letsmoe.otter.graphql.StartNeoworksSignInMutation
 import com.letsmoe.otter.graphql.SyncNeoworksMutation
-import com.letsmoe.otter.graphql.SyncNeoworksSoonMutation
 import com.letsmoe.otter.graphql.fragment.NeoworksAccountFields
+import com.letsmoe.otter.televisions.TelevisionSignIns
 import com.letsmoe.otter.toasts.ToastKind
 import com.letsmoe.otter.toasts.Toasts
 import com.letsmoe.otter.ui.components.openWebPage
@@ -100,23 +100,6 @@ object NeoworksAccountStore {
         }
     }
 
-    /**
-     * Asks the backend to sync in the background, e.g. when the app comes to the front, so
-     * changes from other devices show up. Quiet: a failed request just waits for the next sync.
-     */
-    fun syncSoon() {
-        AppScope.launch {
-            OtterApi.awaitBackend()
-            try {
-                OtterApi.client.mutation(SyncNeoworksSoonMutation()).execute()
-            } catch (cancellation: CancellationException) {
-                throw cancellation
-            } catch (error: Exception) {
-                // The backend syncs on its own every few minutes.
-            }
-        }
-    }
-
     /** Syncs now; the result shows under Settings, Sync. */
     fun syncNow() {
         AppScope.launch {
@@ -134,6 +117,9 @@ object NeoworksAccountStore {
             OtterApi.awaitBackend()
             busy(true)
             runReporting("Signing in to Neoworks failed") {
+                if (TelevisionSignIns.answer(code, state)) {
+                    return@runReporting
+                }
                 val mutation = CompleteNeoworksSignInMutation(code = code, state = state)
                 val account = OtterApi.client.mutation(mutation).execute().dataOrThrow().completeNeoworksSignIn
                 show(account.neoworksAccountFields)

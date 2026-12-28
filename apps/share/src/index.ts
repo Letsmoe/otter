@@ -1,6 +1,6 @@
 import { callbackTarget, relayedCallbackUrl, renderReturnToAppPage } from './auth';
 import { parseInvitePath, parseSharePath, tmdbLanguage } from './links';
-import { renderInvitePage, renderNotFoundPage, renderSharePage } from './page';
+import { renderInvitePage, renderNotFoundPage, renderPairingPage, renderSharePage } from './page';
 import { fetchSharedTitle } from './tmdb';
 
 /** Worker secrets, from apps/share/.env (`wrangler secret bulk .env`; CI writes it from GitHub secrets). */
@@ -46,6 +46,9 @@ export default {
 		}
 		if (url.pathname === '/auth/callback') {
 			return answerSignInCallback(url);
+		}
+		if (url.pathname === '/pair/') {
+			return html(renderPairingPage(url), 200);
 		}
 		const roomCode = parseInvitePath(url.pathname);
 		if (roomCode) {

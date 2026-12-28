@@ -7,6 +7,7 @@ import android.net.ConnectivityManager
 import android.net.LinkProperties
 import android.net.Network
 import android.os.Build
+import android.provider.Settings
 import android.util.Log
 import com.letsmoe.otter.core.BuildConfig
 import java.io.File
@@ -88,9 +89,21 @@ class EmbeddedBackend(context: Context) {
         "ANDROID_SDK_INT" to Build.VERSION.SDK_INT.toString(),
         // How the household's Neoworks account lists this phone: "Otter on <model>".
         "OTTER_DEVICE_NAME" to Build.MODEL,
+        // What a TV and a phone call each other once paired.
+        "OTTER_PAIRING_NAME" to ownName(),
+        "OTTER_PAIRING_ADDRESS" to BuildConfig.PAIRING_ADDRESS,
         // Go's os.TempDir defaults to /data/local/tmp, which apps can't write.
         "TMPDIR" to context.cacheDir.absolutePath,
     )
+
+    /** The name the owner sees in the device's settings; a Fire TV's model is only a code like "AFTKA". */
+    private fun ownName(): String {
+        val name = Settings.Global.getString(context.contentResolver, Settings.Global.DEVICE_NAME)
+        if (name.isNullOrBlank()) {
+            return Build.MODEL
+        }
+        return name
+    }
 
     private fun forwardLog(output: InputStream) {
         output.bufferedReader().forEachLine { line -> Log.i(TAG, line) }

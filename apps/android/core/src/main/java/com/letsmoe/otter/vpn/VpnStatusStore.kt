@@ -17,6 +17,10 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.withTimeoutOrNull
 
+/** The phone a TV is paired with; while [enabled], the TV's streams go through it and its VPN. */
+data class LinkedPhone(val name: String, val enabled: Boolean, val reachable: Boolean)
+
+/** The VPN state of whatever the streams leave from: this device, or the paired phone while it is enabled. */
 data class VpnStatus(
     val connected: Boolean,
     val required: Boolean,
@@ -24,10 +28,34 @@ data class VpnStatus(
     val known: Boolean,
     /** A VPN is up, but Otter's traffic skips it (excluded by the VPN's split tunnelling). */
     val bypassed: Boolean = false,
+    /** Only on a TV that is paired. */
+    val phone: LinkedPhone? = null,
 ) {
-    /** The backend refuses to search and play: a VPN is required and none is up. */
+    val throughPhone: Boolean
+        get() = phone != null && phone.enabled
+
+    val phoneUnreachable: Boolean
+        get() = phone != null && phone.enabled && !phone.reachable
+
+    /** The backend refuses to search and play: a VPN is required and none is up, or the phone is away. */
     val blocksStreaming: Boolean
-        get() = known && required && !connected
+        get() = known && (phoneUnreachable || (required && !connected))
+
+    /** What to do while [blocksStreaming], short enough for the Play button. */
+    val unblockLabel: String
+        get() {
+            if (phoneUnreachable) {
+                return "Open Otter on your phone to watch"
+            }
+            if (throughPhone) {
+                return "Turn on your phone's VPN to watch"
+            }
+            return CONNECT_VPN_LABEL
+        }
+
+    companion object {
+        const val CONNECT_VPN_LABEL = "Connect to a VPN to watch"
+    }
 }
 
 /** VPN state from the backend, polled while something shows it; mirrors stores/vpn.ts. */
@@ -40,7 +68,7 @@ object VpnStatusStore {
 
     private val unknown = VpnStatus(connected = false, required = false, known = false)
 
-    /** A VPN on the phone came up or went down: ask the backend right away. */
+    /** A VPN on this device came up or went down, or [refresh]: ask the backend right away. */
     private val networkChanges = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
 
     val status: StateFlow<VpnStatus> = flow {
@@ -68,6 +96,11 @@ object VpnStatusStore {
         })
     }
 
+    /** Asks the backend now instead of at the next poll, e.g. after pairing a phone. */
+    fun refresh() {
+        networkChanges.tryEmit(Unit)
+    }
+
     // Fast while unknown or blocked, so a VPN switched on unblocks the app within seconds.
     private fun nextDelay(current: VpnStatus): Long {
         if (!current.known) {
@@ -81,8 +114,9 @@ object VpnStatusStore {
 
     private suspend fun fetchStatus(): VpnStatus {
         return try {
-            val data = OtterApi.client.query(VpnStatusQuery()).execute().dataOrThrow()
-            VpnStatus(data.status.vpnConnected, data.status.requireVpn, known = true, bypassed = data.status.vpnBypassed)
+            val status = OtterApi.client.query(VpnStatusQuery()).execute().dataOrThrow().status
+            val phone = status.linkedPhone?.let { linked -> LinkedPhone(linked.name, linked.enabled, linked.reachable) }
+            VpnStatus(status.vpnConnected, status.requireVpn, known = true, bypassed = status.vpnBypassed, phone = phone)
         } catch (error: Exception) {
             unknown
         }

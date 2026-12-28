@@ -124,6 +124,16 @@ describe('Watch Together invites', () => {
 	});
 });
 
+describe('a TV pairing code', () => {
+	test('opens in Otter with the fragment the page adds', async () => {
+		const response = await visit('/pair/');
+		const page = await response.text();
+		expect(response.status).toBe(200);
+		expect(page).toContain('intent://otter.letsmoe.com/pair/#Intent;scheme=https;package=com.letsmoe.otter;');
+		expect(page).toContain("location.hash + '#Intent;'");
+	});
+});
+
 describe('the sign-in callback', () => {
 	const nasOrigin = btoa('http://nas.local:3000').replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '');
 

@@ -17,6 +17,8 @@ import com.letsmoe.otter.profiles.ProfileSession
 import com.letsmoe.otter.reporting.ErrorReporting
 import com.letsmoe.otter.settings.PlaybackSettings
 import com.letsmoe.otter.neoworks.WelcomeChoice
+import com.letsmoe.otter.televisions.PairedTelevisions
+import com.letsmoe.otter.televisions.TelevisionSignIns
 import com.letsmoe.otter.updates.UpdateSettings
 import com.letsmoe.otter.vpn.VpnStatusStore
 
@@ -37,6 +39,8 @@ class OtterApplication : Application() {
         LocalNetworkRouting.initialize(this)
         VpnStatusStore.initialize(this)
         ChallengeSolver.initialize(this)
+        PairedTelevisions.initialize(this)
+        TelevisionSignIns.initialize()
         ConnectivityStore.initialize(this)
         CastSetup.initialize(this)
         TelevisionConnection.initialize(this)

@@ -77,6 +77,7 @@ fun SettingsScreen(onBack: () -> Unit, onOpenPlugins: () -> Unit, viewModel: Set
             SyncGroup()
             MetadataGroup(viewModel)
             StreamingGroup(viewModel)
+            TelevisionsGroup()
             PlaybackGroup()
             NotificationsGroup()
             ProfilesGroup(onOpenPlugins)

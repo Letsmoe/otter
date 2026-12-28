@@ -56,6 +56,7 @@ phosphor-icons = { group = "com.adamglin", name = "phosphor-icon", version.ref =
 compose-runtime = { group = "androidx.compose.runtime", name = "runtime" }
 lifecycle-viewmodel = { group = "androidx.lifecycle", name = "lifecycle-viewmodel-ktx", version.ref = "lifecycle" }
 tv-material = { group = "androidx.tv", name = "tv-material", version = "1.1.0" }
+zxing-core = { group = "com.google.zxing", name = "core", version = "3.5.3" }
 androidx-core = { group = "androidx.core", name = "core-ktx", version = "1.19.1" }
 coroutines-android = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-android", version = "1.10.2" }
 

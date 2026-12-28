@@ -96,6 +96,34 @@ export function renderInvitePage(roomCode: string, pageUrl: URL): string {
 	);
 }
 
+/**
+ * A TV's pairing code scanned by a phone without Otter, or opened in its browser. The pairing is
+ * in the fragment, which never reaches this Worker, so the page itself puts it into the app link.
+ */
+export function renderPairingPage(pageUrl: URL): string {
+	return layout(
+		'Pair your TV',
+		meta('name', 'robots', 'noindex'),
+		`<main>
+			<article>
+				<div class="details">
+					<p class="eyebrow">Otter on your TV</p>
+					<h1>Stream through this phone</h1>
+					<p class="overview">Open the code in Otter to let your TV use this phone's connection and VPN. Without Otter, install it first, then scan the code again.</p>
+					<div class="actions">
+						<a class="button primary" id="open" href="${escapeHtml(openInAppUrl(pageUrl))}">Open in Otter</a>
+						<a class="button" href="${downloadUrl}">Get Otter for Android</a>
+					</div>
+				</div>
+			</article>
+		</main>
+		<script>
+			const openLink = document.getElementById('open');
+			openLink.href = openLink.getAttribute('href').replace('#Intent;', () => location.hash + '#Intent;');
+		</script>`,
+	);
+}
+
 export function renderNotFoundPage(): string {
 	return layout(
 		'Not found',

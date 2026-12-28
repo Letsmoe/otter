@@ -471,7 +471,9 @@ type Status {
   """
   tmdbReachable: Boolean!
 
-  """Whether the backend's traffic to the internet goes through a VPN."""
+  """
+  Whether the traffic to streaming sites goes through a VPN: the paired phone's while a TV streams through it.
+  """
   vpnConnected: Boolean!
 
   """
@@ -479,6 +481,9 @@ type Status {
   """
   vpnBypassed: Boolean!
   requireVpn: Boolean!
+
+  """The phone this TV is paired with; null without one."""
+  linkedPhone: LinkedPhone
 }
 
 enum NotificationKind {
@@ -707,6 +712,56 @@ type Query {
   The household's Neoworks account, which syncs profiles, history, lists, ratings and settings between devices.
   """
   neoworksAccount: NeoworksAccount!
+
+  """TVs paired with this phone, which stream through it; oldest first."""
+  linkedTelevisions: [LinkedTelevision!]!
+
+  """
+  TV: how signing in to Neoworks through the paired phone goes; null when it wasn't tried since the pairing.
+  """
+  phoneSignIn: PhoneSignIn
+}
+
+type PhoneSignIn {
+  """The phone is asked and nobody has confirmed there yet."""
+  waiting: Boolean!
+
+  """
+  Why it ended without an account; null while waiting and when it worked.
+  """
+  failure: String
+}
+
+"""A TV that asks its phone to sign it in to Neoworks."""
+type TelevisionSignIn {
+  television: LinkedTelevision!
+
+  """The TV's sign-in page, to open in the phone's browser."""
+  page: String!
+}
+
+"""The phone a TV is paired with."""
+type LinkedPhone {
+  name: String!
+
+  """Whether the TV's lookups and streams go through the phone."""
+  enabled: Boolean!
+  reachable: Boolean!
+}
+
+type LinkedTelevision {
+  id: ID!
+  name: String!
+  pairedAt: String!
+}
+
+"""
+What the phone app posts to the TV to finish pairing: body (JSON) to the first of urls that answers.
+"""
+type TelevisionPairing {
+  television: LinkedTelevision!
+  urls: [String!]!
+  body: String!
 }
 
 type NeoworksAccount {
@@ -895,6 +950,38 @@ type Mutation {
   Starts a sync in the background and returns at once; the apps call it when they open.
   """
   syncNeoworksSoon: Boolean!
+
+  """
+  TV: the link to show as a QR code for a phone to scan. Valid for 10 minutes and one phone; replaces an earlier one.
+  """
+  offerPhonePairing: String!
+
+  """TV: whether lookups and streams go through the paired phone."""
+  setStreamThroughPhone(enabled: Boolean!): Boolean!
+
+  """TV: ends the pairing."""
+  unpairPhone: Boolean!
+
+  """
+  Phone: accepts a scanned link and stores the TV. The app sends the answer; when the TV refuses it, unpair the TV again.
+  """
+  acceptTelevisionPairing(link: String!): TelevisionPairing!
+
+  """Phone: removes a paired TV and cuts its streams."""
+  unpairTelevision(id: ID!): Boolean!
+
+  """
+  TV: asks the paired phone to sign this TV in to Neoworks; pairing does so on its own. Follow it with phoneSignIn and neoworksAccount.
+  """
+  signInThroughPhone: Boolean!
+
+  """
+  Phone: takes a sign-in callback for the TV that started it and returns that TV; null when it is the phone's own (completeNeoworksSignIn).
+  """
+  answerTelevisionSignIn(code: String!, state: String!): LinkedTelevision
+
+  """Phone: refuses to sign a TV in."""
+  declineTelevisionSignIn(televisionId: ID!): Boolean!
 }
 
 type PluginUpdate {
@@ -924,4 +1011,14 @@ type Subscription {
   Bot checks to solve, for the phone app; while it listens, plugins that need solving are available.
   """
   challenges: Challenge!
+
+  """
+  Phone: whether a paired TV streams through it, now and on every change.
+  """
+  televisionStreaming: Boolean!
+
+  """
+  Phone: the TV that waits to be signed in to Neoworks, now and on every change; null when none does.
+  """
+  televisionSignIn: TelevisionSignIn
 }

@@ -52,6 +52,7 @@ fun ProfileGateScreen(gate: ProfileGateViewModel = viewModel()) {
 @Composable
 private fun GateContent(screen: GateScreen, gate: ProfileGateViewModel) {
     when (screen) {
+        GateScreen.PhoneSetup -> PhoneSetupScreen(onDone = gate::backToPicker)
         GateScreen.Pick -> ProfilePickerScreen(gate)
         is GateScreen.Unlock -> PinEntry(
             title = screen.profile.name,

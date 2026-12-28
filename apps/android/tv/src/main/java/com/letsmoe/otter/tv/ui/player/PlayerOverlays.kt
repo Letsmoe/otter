@@ -122,7 +122,7 @@ private fun StatusNotice(state: PlayerUiState, viewModel: TvPlayerViewModel, chr
     }
 }
 
-// Without the required VPN the backend doesn't search at all.
+// Without the required VPN, or with the paired phone away, the backend doesn't search at all.
 @Composable
 private fun sourceStatusText(state: PlayerUiState): String {
     val vpn by VpnStatusStore.status.collectAsStateWithLifecycle()
@@ -130,7 +130,7 @@ private fun sourceStatusText(state: PlayerUiState): String {
         return "Your VPN skips Otter: include it in the VPN app to watch"
     }
     if (vpn.blocksStreaming) {
-        return "Connect to a VPN to watch"
+        return vpn.unblockLabel
     }
     return state.statusText
 }

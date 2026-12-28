@@ -90,6 +90,11 @@ query VpnStatus {
     vpnConnected
     vpnBypassed
     requireVpn
+    linkedPhone {
+      name
+      enabled
+      reachable
+    }
   }
 }
 

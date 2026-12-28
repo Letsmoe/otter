@@ -109,8 +109,9 @@ private fun LoadedTitle(detail: TitleDetail, viewModel: TitleViewModel, linkedEp
 private fun MovieTitle(detail: TitleDetail, viewModel: TitleViewModel, navigation: TitleNavigation) {
     val streams by viewModel.streams.collectAsStateWithLifecycle()
     val rails by viewModel.rails.collectAsStateWithLifecycle()
+    val vpn by VpnStatusStore.status.collectAsStateWithLifecycle()
     val play = PlayAction(
-        label = moviePlayLabel(streams),
+        label = moviePlayLabel(streams, vpn.unblockLabel),
         enabled = !streams.nothingFound && !streams.vpnBlocked,
         onClick = { navigation.onPlay(PlayRequest(detail.id)) },
     )
@@ -130,7 +131,7 @@ private fun SeriesTitle(detail: TitleDetail, viewModel: TitleViewModel, linkedEp
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { seriesViewModel.loadEpisodes() }
     val upNext = episodes.upNext
     val play = PlayAction(
-        label = seriesPlayLabel(upNext, vpn.blocksStreaming),
+        label = seriesPlayLabel(upNext, vpn.blocksStreaming, vpn.unblockLabel),
         enabled = upNext != null && !vpn.blocksStreaming,
         onClick = { playUpNext(upNext, navigation.onPlay) },
     )

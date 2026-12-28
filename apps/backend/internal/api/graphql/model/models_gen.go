@@ -109,6 +109,20 @@ type HistoryEntry struct {
 	Progress *WatchProgress `json:"progress"`
 }
 
+// The phone a TV is paired with.
+type LinkedPhone struct {
+	Name string `json:"name"`
+	// Whether the TV's lookups and streams go through the phone.
+	Enabled   bool `json:"enabled"`
+	Reachable bool `json:"reachable"`
+}
+
+type LinkedTelevision struct {
+	ID       string `json:"id"`
+	Name     string `json:"name"`
+	PairedAt string `json:"pairedAt"`
+}
+
 // Titles featuring the lead actor of a title the profile rated well.
 type MoreWithRow struct {
 	Person    *Person  `json:"person"`
@@ -168,6 +182,13 @@ type Person struct {
 	CoStars []*CoStar `json:"coStars"`
 	// This person's titles that fit the profile's taste best, without disliked or finished ones.
 	RecommendedFor []*Title `json:"recommendedFor"`
+}
+
+type PhoneSignIn struct {
+	// The phone is asked and nobody has confirmed there yet.
+	Waiting bool `json:"waiting"`
+	// Why it ended without an account; null while waiting and when it worked.
+	Failure *string `json:"failure,omitempty"`
 }
 
 type PinCheck struct {
@@ -327,11 +348,13 @@ type Status struct {
 	TmdbConfigured bool `json:"tmdbConfigured"`
 	// False while the last TMDB request got no answer (offline, or a VPN or DNS filter blocks it).
 	TmdbReachable bool `json:"tmdbReachable"`
-	// Whether the backend's traffic to the internet goes through a VPN.
+	// Whether the traffic to streaming sites goes through a VPN: the paired phone's while a TV streams through it.
 	VpnConnected bool `json:"vpnConnected"`
 	// A VPN is up, but Otter's traffic skips it (e.g. Otter is excluded by the VPN's split tunnelling).
 	VpnBypassed bool `json:"vpnBypassed"`
 	RequireVpn  bool `json:"requireVpn"`
+	// The phone this TV is paired with; null without one.
+	LinkedPhone *LinkedPhone `json:"linkedPhone,omitempty"`
 }
 
 type Stream struct {
@@ -374,6 +397,20 @@ type Subtitle struct {
 	VttURL string `json:"vttUrl"`
 	// Same file as SRT (for DLNA TVs), /api/subtitles/<id>.srt
 	SrtURL string `json:"srtUrl"`
+}
+
+// What the phone app posts to the TV to finish pairing: body (JSON) to the first of urls that answers.
+type TelevisionPairing struct {
+	Television *LinkedTelevision `json:"television"`
+	Urls       []string          `json:"urls"`
+	Body       string            `json:"body"`
+}
+
+// A TV that asks its phone to sign it in to Neoworks.
+type TelevisionSignIn struct {
+	Television *LinkedTelevision `json:"television"`
+	// The TV's sign-in page, to open in the phone's browser.
+	Page string `json:"page"`
 }
 
 // A movie or a series.

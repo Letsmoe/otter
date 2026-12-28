@@ -81,7 +81,9 @@ fun ProfilePickerScreen(gate: ProfileGateViewModel) {
 @Composable
 private fun PickerContent(profiles: List<ProfileFields>, gate: ProfileGateViewModel) {
     val firstTile = remember { FocusRequester() }
-    LaunchedEffect(Unit) { firstTile.requestFocus() }
+    // Also moves off "Add profile" once sync brought the first profile.
+    LaunchedEffect(profiles.isEmpty()) { firstTile.requestFocus() }
+    LaunchedEffect(Unit) { gate.followProfiles() }
     var heading = "Who's watching?"
     if (gate.managing) {
         heading = "Manage profiles"

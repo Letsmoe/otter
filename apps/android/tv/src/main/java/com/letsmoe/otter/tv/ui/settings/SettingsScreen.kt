@@ -61,6 +61,8 @@ fun SettingsScreen() {
         )
         GroupTitle("Streaming")
         SwitchRow("Require VPN", "No lookups or playback without a VPN", viewModel.requireVpn, viewModel::toggleRequireVpn)
+        GroupTitle("Phone and sync")
+        PhoneRows()
         GroupTitle("Playback")
         SwitchRow("Skip intros automatically", "Jumps over intros and recaps once", viewModel.skipIntros, viewModel::toggleSkipIntros)
         SwitchRow("Even volume", "Quieter loud scenes, clearer quiet ones", viewModel.evenVolume, viewModel::toggleEvenVolume)
@@ -85,7 +87,7 @@ private fun GroupTitle(title: String) {
 
 /** A row that cycles or opens something on select; [value] shows on its right. */
 @Composable
-private fun ValueRow(label: String, description: String, value: String, onClick: () -> Unit) {
+internal fun ValueRow(label: String, description: String, value: String, onClick: () -> Unit) {
     SettingRow(label, description, onClick) {
         Text(value, fontSize = TvType.body, color = TvColors.secondaryContent)
     }
@@ -100,7 +102,7 @@ private fun SwitchRow(label: String, description: String, checked: Boolean, onCl
 }
 
 @Composable
-private fun SettingRow(label: String, description: String, onClick: () -> Unit, trailing: @Composable () -> Unit) {
+internal fun SettingRow(label: String, description: String, onClick: () -> Unit, trailing: @Composable () -> Unit) {
     FocusableSurface(onClick = onClick, focusedScale = 1.02f, modifier = Modifier.width(LIST_WIDTH)) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 12.dp),
@@ -121,7 +123,7 @@ private val SWITCH_HEIGHT = 20.dp
 private val KNOB_SIZE = 14.dp
 
 @Composable
-private fun SwitchIndicator(checked: Boolean) {
+internal fun SwitchIndicator(checked: Boolean) {
     var trackColor = Color.White.copy(alpha = 0.2f)
     var knobOffset = 3.dp
     if (checked) {

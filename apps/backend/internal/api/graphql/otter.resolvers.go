@@ -506,6 +506,71 @@ func (r *mutationResolver) SyncNeoworksSoon(ctx context.Context) (bool, error) {
 	return true, nil
 }
 
+// OfferPhonePairing is the resolver for the offerPhonePairing field.
+func (r *mutationResolver) OfferPhonePairing(ctx context.Context) (string, error) {
+	return r.PhoneLink.OfferPairing()
+}
+
+// SetStreamThroughPhone is the resolver for the setStreamThroughPhone field.
+func (r *mutationResolver) SetStreamThroughPhone(ctx context.Context, enabled bool) (bool, error) {
+	if err := r.PhoneLink.SetEnabled(ctx, enabled); err != nil {
+		return false, err
+	}
+	return enabled, nil
+}
+
+// UnpairPhone is the resolver for the unpairPhone field.
+func (r *mutationResolver) UnpairPhone(ctx context.Context) (bool, error) {
+	if err := r.PhoneLink.ForgetPhone(ctx); err != nil {
+		return false, err
+	}
+	return true, nil
+}
+
+// AcceptTelevisionPairing is the resolver for the acceptTelevisionPairing field.
+func (r *mutationResolver) AcceptTelevisionPairing(ctx context.Context, link string) (*model.TelevisionPairing, error) {
+	answer, err := r.PhoneLink.AcceptPairing(ctx, link)
+	if err != nil {
+		return nil, err
+	}
+	return &model.TelevisionPairing{
+		Television: linkedTelevisionModel(answer.Television),
+		Urls:       answer.URLs,
+		Body:       answer.Body,
+	}, nil
+}
+
+// UnpairTelevision is the resolver for the unpairTelevision field.
+func (r *mutationResolver) UnpairTelevision(ctx context.Context, id string) (bool, error) {
+	if err := r.PhoneLink.Unpair(ctx, id); err != nil {
+		return false, err
+	}
+	return true, nil
+}
+
+// SignInThroughPhone is the resolver for the signInThroughPhone field.
+func (r *mutationResolver) SignInThroughPhone(ctx context.Context) (bool, error) {
+	if err := r.PhoneLink.SignInThroughPhone(ctx); err != nil {
+		return false, err
+	}
+	return true, nil
+}
+
+// AnswerTelevisionSignIn is the resolver for the answerTelevisionSignIn field.
+func (r *mutationResolver) AnswerTelevisionSignIn(ctx context.Context, code string, state string) (*model.LinkedTelevision, error) {
+	television := r.PhoneLink.AnswerSignIn(code, state)
+	if television == nil {
+		return nil, nil
+	}
+	return linkedTelevisionModel(*television), nil
+}
+
+// DeclineTelevisionSignIn is the resolver for the declineTelevisionSignIn field.
+func (r *mutationResolver) DeclineTelevisionSignIn(ctx context.Context, televisionID string) (bool, error) {
+	r.PhoneLink.DeclineSignIn(televisionID)
+	return true, nil
+}
+
 // Filmography is the resolver for the filmography field.
 func (r *personResolver) Filmography(ctx context.Context, obj *model.Person, job *string) ([]*model.Title, error) {
 	titles, err := r.Library.Store.Filmography(ctx, obj.TmdbID, valueOr(job, ""))
@@ -942,6 +1007,7 @@ func (r *queryResolver) Status(ctx context.Context) (*model.Status, error) {
 		VpnConnected:   vpnStatus.Connected,
 		VpnBypassed:    vpnStatus.Bypassed,
 		RequireVpn:     r.Services.Settings.Cached().RequireVpn,
+		LinkedPhone:    linkedPhoneModel(r.PhoneLink.Phone()),
 	}, nil
 }
 
@@ -952,6 +1018,20 @@ func (r *queryResolver) NeoworksAccount(ctx context.Context) (*model.NeoworksAcc
 		return nil, err
 	}
 	return neoworksAccountModel(status, r.Neoworks.LastSync()), nil
+}
+
+// LinkedTelevisions is the resolver for the linkedTelevisions field.
+func (r *queryResolver) LinkedTelevisions(ctx context.Context) ([]*model.LinkedTelevision, error) {
+	models := []*model.LinkedTelevision{}
+	for _, television := range r.PhoneLink.Televisions() {
+		models = append(models, linkedTelevisionModel(television))
+	}
+	return models, nil
+}
+
+// PhoneSignIn is the resolver for the phoneSignIn field.
+func (r *queryResolver) PhoneSignIn(ctx context.Context) (*model.PhoneSignIn, error) {
+	return phoneSignInModel(r.PhoneLink.SignInProgress()), nil
 }
 
 // Episodes is the resolver for the episodes field.
@@ -995,6 +1075,16 @@ func (r *subscriptionResolver) Together(ctx context.Context) (<-chan *model.Toge
 // Challenges is the resolver for the challenges field.
 func (r *subscriptionResolver) Challenges(ctx context.Context) (<-chan *model.Challenge, error) {
 	return challengeUpdates(ctx, r.Services.Challenges.Subscribe(ctx)), nil
+}
+
+// TelevisionStreaming is the resolver for the televisionStreaming field.
+func (r *subscriptionResolver) TelevisionStreaming(ctx context.Context) (<-chan bool, error) {
+	return r.PhoneLink.Streaming(ctx), nil
+}
+
+// TelevisionSignIn is the resolver for the televisionSignIn field.
+func (r *subscriptionResolver) TelevisionSignIn(ctx context.Context) (<-chan *model.TelevisionSignIn, error) {
+	return televisionSignInModels(ctx, r.PhoneLink.SignInOffers(ctx)), nil
 }
 
 // Credits is the resolver for the credits field.

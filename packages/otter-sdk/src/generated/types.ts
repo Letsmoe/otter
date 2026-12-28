@@ -15,7 +15,7 @@ export default {
         44,
         49,
         50,
-        55
+        60
     ],
     "types": {
         "MediaType": {},
@@ -828,6 +828,9 @@ export default {
             "requireVpn": [
                 6
             ],
+            "linkedPhone": [
+                55
+            ],
             "__typename": [
                 4
             ]
@@ -1300,7 +1303,77 @@ export default {
                 39
             ],
             "neoworksAccount": [
+                58
+            ],
+            "linkedTelevisions": [
+                56
+            ],
+            "phoneSignIn": [
                 53
+            ],
+            "__typename": [
+                4
+            ]
+        },
+        "PhoneSignIn": {
+            "waiting": [
+                6
+            ],
+            "failure": [
+                4
+            ],
+            "__typename": [
+                4
+            ]
+        },
+        "TelevisionSignIn": {
+            "television": [
+                56
+            ],
+            "page": [
+                4
+            ],
+            "__typename": [
+                4
+            ]
+        },
+        "LinkedPhone": {
+            "name": [
+                4
+            ],
+            "enabled": [
+                6
+            ],
+            "reachable": [
+                6
+            ],
+            "__typename": [
+                4
+            ]
+        },
+        "LinkedTelevision": {
+            "id": [
+                2
+            ],
+            "name": [
+                4
+            ],
+            "pairedAt": [
+                4
+            ],
+            "__typename": [
+                4
+            ]
+        },
+        "TelevisionPairing": {
+            "television": [
+                56
+            ],
+            "urls": [
+                4
+            ],
+            "body": [
+                4
             ],
             "__typename": [
                 4
@@ -1317,7 +1390,7 @@ export default {
                 4
             ],
             "lastSync": [
-                54
+                59
             ],
             "__typename": [
                 4
@@ -1346,7 +1419,7 @@ export default {
                 2
             ],
             "kind": [
-                55
+                60
             ],
             "url": [
                 4
@@ -1768,7 +1841,7 @@ export default {
                 }
             ],
             "updatePlugins": [
-                59
+                64
             ],
             "startNeoworksSignIn": [
                 4,
@@ -1779,7 +1852,7 @@ export default {
                 }
             ],
             "completeNeoworksSignIn": [
-                53,
+                58,
                 {
                     "code": [
                         4,
@@ -1792,13 +1865,71 @@ export default {
                 }
             ],
             "signOutOfNeoworks": [
-                53
+                58
             ],
             "syncNeoworks": [
-                53
+                58
             ],
             "syncNeoworksSoon": [
                 6
+            ],
+            "offerPhonePairing": [
+                4
+            ],
+            "setStreamThroughPhone": [
+                6,
+                {
+                    "enabled": [
+                        6,
+                        "Boolean!"
+                    ]
+                }
+            ],
+            "unpairPhone": [
+                6
+            ],
+            "acceptTelevisionPairing": [
+                57,
+                {
+                    "link": [
+                        4,
+                        "String!"
+                    ]
+                }
+            ],
+            "unpairTelevision": [
+                6,
+                {
+                    "id": [
+                        2,
+                        "ID!"
+                    ]
+                }
+            ],
+            "signInThroughPhone": [
+                6
+            ],
+            "answerTelevisionSignIn": [
+                56,
+                {
+                    "code": [
+                        4,
+                        "String!"
+                    ],
+                    "state": [
+                        4,
+                        "String!"
+                    ]
+                }
+            ],
+            "declineTelevisionSignIn": [
+                6,
+                {
+                    "televisionId": [
+                        2,
+                        "ID!"
+                    ]
+                }
             ],
             "__typename": [
                 4
@@ -1820,7 +1951,7 @@ export default {
         },
         "PluginUpdateReport": {
             "updated": [
-                58
+                63
             ],
             "failed": [
                 4
@@ -1843,7 +1974,13 @@ export default {
                 48
             ],
             "challenges": [
-                56
+                61
+            ],
+            "televisionStreaming": [
+                6
+            ],
+            "televisionSignIn": [
+                54
             ],
             "__typename": [
                 4

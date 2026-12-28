@@ -112,6 +112,18 @@ type ComplexityRoot struct {
 		Title    func(childComplexity int) int
 	}
 
+	LinkedPhone struct {
+		Enabled   func(childComplexity int) int
+		Name      func(childComplexity int) int
+		Reachable func(childComplexity int) int
+	}
+
+	LinkedTelevision struct {
+		ID       func(childComplexity int) int
+		Name     func(childComplexity int) int
+		PairedAt func(childComplexity int) int
+	}
+
 	MoreWithRow struct {
 		BecauseOf func(childComplexity int) int
 		Items     func(childComplexity int) int
@@ -119,43 +131,51 @@ type ComplexityRoot struct {
 	}
 
 	Mutation struct {
-		AddToWatchlist         func(childComplexity int, profileID string, mediaID string) int
-		AdoptStream            func(childComplexity int, mediaID string, url string, plugin string, label *string) int
-		CheckNotifications     func(childComplexity int) int
-		CheckTmdbConnection    func(childComplexity int) int
-		ClearRating            func(childComplexity int, profileID string, mediaID string) int
-		CompleteChallenge      func(childComplexity int, id string, cookies string, userAgent string, finalURL *string) int
-		CompleteNeoworksSignIn func(childComplexity int, code string, state string) int
-		CreateProfile          func(childComplexity int, name string, avatarURL *string, pin *string, isChild *bool, languages []string) int
-		DeleteDownload         func(childComplexity int, id string) int
-		DeleteProfile          func(childComplexity int, id string) int
-		FailChallenge          func(childComplexity int, id string, reason string, linkGone *bool) int
-		FindStreams            func(childComplexity int, id string) int
-		HostTogether           func(childComplexity int, profileID string) int
-		JoinTogether           func(childComplexity int, profileID string, code string) int
-		LeaveTogether          func(childComplexity int) int
-		LoginPlugin            func(childComplexity int, name string, username string, password string) int
-		LogoutPlugin           func(childComplexity int, name string) int
-		MarkNotificationsRead  func(childComplexity int, profileID string) int
-		OpenDownloadsFolder    func(childComplexity int) int
-		RecordProgress         func(childComplexity int, profileID string, mediaID string, progressSeconds float64, durationSeconds float64) int
-		RemoveFromWatchlist    func(childComplexity int, profileID string, mediaID string) int
-		ResolveBestStream      func(childComplexity int, streamIds []string) int
-		ResolveStream          func(childComplexity int, streamID string) int
-		SendTogether           func(childComplexity int, payload string) int
-		SetNotifying           func(childComplexity int, profileID string, mediaID string, notifying bool) int
-		SetPluginEnabled       func(childComplexity int, name string, enabled bool) int
-		SetPluginSettings      func(childComplexity int, name string, values []*model.PluginSettingInput) int
-		SetRating              func(childComplexity int, profileID string, mediaID string, rating float64) int
-		SignOutOfNeoworks      func(childComplexity int) int
-		StartDownload          func(childComplexity int, profileID string, mediaID string, streamID *string) int
-		StartNeoworksSignIn    func(childComplexity int, returnTo *string) int
-		SyncNeoworks           func(childComplexity int) int
-		SyncNeoworksSoon       func(childComplexity int) int
-		UpdatePlugins          func(childComplexity int) int
-		UpdateProfile          func(childComplexity int, id string, name *string, avatarURL *string, isChild *bool, pin *string, languages []string, subtitlesEnabled *bool, subtitleLanguage *string, subtitleSize *model.SubtitleSize, subtitleStyle *model.SubtitleStyle, voiceBoost *bool) int
-		UpdateSettings         func(childComplexity int, input model.SettingsInput) int
-		VerifyPin              func(childComplexity int, profileID string, pin string) int
+		AcceptTelevisionPairing func(childComplexity int, link string) int
+		AddToWatchlist          func(childComplexity int, profileID string, mediaID string) int
+		AdoptStream             func(childComplexity int, mediaID string, url string, plugin string, label *string) int
+		AnswerTelevisionSignIn  func(childComplexity int, code string, state string) int
+		CheckNotifications      func(childComplexity int) int
+		CheckTmdbConnection     func(childComplexity int) int
+		ClearRating             func(childComplexity int, profileID string, mediaID string) int
+		CompleteChallenge       func(childComplexity int, id string, cookies string, userAgent string, finalURL *string) int
+		CompleteNeoworksSignIn  func(childComplexity int, code string, state string) int
+		CreateProfile           func(childComplexity int, name string, avatarURL *string, pin *string, isChild *bool, languages []string) int
+		DeclineTelevisionSignIn func(childComplexity int, televisionID string) int
+		DeleteDownload          func(childComplexity int, id string) int
+		DeleteProfile           func(childComplexity int, id string) int
+		FailChallenge           func(childComplexity int, id string, reason string, linkGone *bool) int
+		FindStreams             func(childComplexity int, id string) int
+		HostTogether            func(childComplexity int, profileID string) int
+		JoinTogether            func(childComplexity int, profileID string, code string) int
+		LeaveTogether           func(childComplexity int) int
+		LoginPlugin             func(childComplexity int, name string, username string, password string) int
+		LogoutPlugin            func(childComplexity int, name string) int
+		MarkNotificationsRead   func(childComplexity int, profileID string) int
+		OfferPhonePairing       func(childComplexity int) int
+		OpenDownloadsFolder     func(childComplexity int) int
+		RecordProgress          func(childComplexity int, profileID string, mediaID string, progressSeconds float64, durationSeconds float64) int
+		RemoveFromWatchlist     func(childComplexity int, profileID string, mediaID string) int
+		ResolveBestStream       func(childComplexity int, streamIds []string) int
+		ResolveStream           func(childComplexity int, streamID string) int
+		SendTogether            func(childComplexity int, payload string) int
+		SetNotifying            func(childComplexity int, profileID string, mediaID string, notifying bool) int
+		SetPluginEnabled        func(childComplexity int, name string, enabled bool) int
+		SetPluginSettings       func(childComplexity int, name string, values []*model.PluginSettingInput) int
+		SetRating               func(childComplexity int, profileID string, mediaID string, rating float64) int
+		SetStreamThroughPhone   func(childComplexity int, enabled bool) int
+		SignInThroughPhone      func(childComplexity int) int
+		SignOutOfNeoworks       func(childComplexity int) int
+		StartDownload           func(childComplexity int, profileID string, mediaID string, streamID *string) int
+		StartNeoworksSignIn     func(childComplexity int, returnTo *string) int
+		SyncNeoworks            func(childComplexity int) int
+		SyncNeoworksSoon        func(childComplexity int) int
+		UnpairPhone             func(childComplexity int) int
+		UnpairTelevision        func(childComplexity int, id string) int
+		UpdatePlugins           func(childComplexity int) int
+		UpdateProfile           func(childComplexity int, id string, name *string, avatarURL *string, isChild *bool, pin *string, languages []string, subtitlesEnabled *bool, subtitleLanguage *string, subtitleSize *model.SubtitleSize, subtitleStyle *model.SubtitleStyle, voiceBoost *bool) int
+		UpdateSettings          func(childComplexity int, input model.SettingsInput) int
+		VerifyPin               func(childComplexity int, profileID string, pin string) int
 	}
 
 	NeoworksAccount struct {
@@ -196,6 +216,11 @@ type ComplexityRoot struct {
 		ProfilePath        func(childComplexity int) int
 		RecommendedFor     func(childComplexity int, profileID string, limit *int) int
 		TmdbID             func(childComplexity int) int
+	}
+
+	PhoneSignIn struct {
+		Failure func(childComplexity int) int
+		Waiting func(childComplexity int) int
 	}
 
 	PinCheck struct {
@@ -273,11 +298,13 @@ type ComplexityRoot struct {
 		Genres                  func(childComplexity int) int
 		History                 func(childComplexity int, profileID string, limit *int) int
 		LikedTitles             func(childComplexity int, profileID string, limit *int) int
+		LinkedTelevisions       func(childComplexity int) int
 		MoreWith                func(childComplexity int, profileID string, mediaType model.MediaType) int
 		NeoworksAccount         func(childComplexity int) int
 		NewAndComingSoon        func(childComplexity int, mediaType model.MediaType) int
 		Notifications           func(childComplexity int, profileID string, limit *int) int
 		Person                  func(childComplexity int, id string) int
+		PhoneSignIn             func(childComplexity int) int
 		Plugins                 func(childComplexity int) int
 		Profiles                func(childComplexity int) int
 		RecommendationRows      func(childComplexity int, profileID string, rows *int, perRow *int) int
@@ -345,6 +372,7 @@ type ComplexityRoot struct {
 	}
 
 	Status struct {
+		LinkedPhone    func(childComplexity int) int
 		RequireVpn     func(childComplexity int) int
 		TmdbConfigured func(childComplexity int) int
 		TmdbReachable  func(childComplexity int) int
@@ -372,9 +400,11 @@ type ComplexityRoot struct {
 	}
 
 	Subscription struct {
-		Challenges func(childComplexity int) int
-		Streams    func(childComplexity int, id string) int
-		Together   func(childComplexity int) int
+		Challenges          func(childComplexity int) int
+		Streams             func(childComplexity int, id string) int
+		TelevisionSignIn    func(childComplexity int) int
+		TelevisionStreaming func(childComplexity int) int
+		Together            func(childComplexity int) int
 	}
 
 	Subtitle struct {
@@ -386,6 +416,17 @@ type ComplexityRoot struct {
 		Source          func(childComplexity int) int
 		SrtURL          func(childComplexity int) int
 		VttURL          func(childComplexity int) int
+	}
+
+	TelevisionPairing struct {
+		Body       func(childComplexity int) int
+		Television func(childComplexity int) int
+		Urls       func(childComplexity int) int
+	}
+
+	TelevisionSignIn struct {
+		Page       func(childComplexity int) int
+		Television func(childComplexity int) int
 	}
 
 	Title struct {
@@ -513,6 +554,14 @@ type MutationResolver interface {
 	SignOutOfNeoworks(ctx context.Context) (*model.NeoworksAccount, error)
 	SyncNeoworks(ctx context.Context) (*model.NeoworksAccount, error)
 	SyncNeoworksSoon(ctx context.Context) (bool, error)
+	OfferPhonePairing(ctx context.Context) (string, error)
+	SetStreamThroughPhone(ctx context.Context, enabled bool) (bool, error)
+	UnpairPhone(ctx context.Context) (bool, error)
+	AcceptTelevisionPairing(ctx context.Context, link string) (*model.TelevisionPairing, error)
+	UnpairTelevision(ctx context.Context, id string) (bool, error)
+	SignInThroughPhone(ctx context.Context) (bool, error)
+	AnswerTelevisionSignIn(ctx context.Context, code string, state string) (*model.LinkedTelevision, error)
+	DeclineTelevisionSignIn(ctx context.Context, televisionID string) (bool, error)
 }
 type PersonResolver interface {
 	Filmography(ctx context.Context, obj *model.Person, job *string) ([]*model.Title, error)
@@ -553,6 +602,8 @@ type QueryResolver interface {
 	Plugins(ctx context.Context) ([]*model.Plugin, error)
 	Status(ctx context.Context) (*model.Status, error)
 	NeoworksAccount(ctx context.Context) (*model.NeoworksAccount, error)
+	LinkedTelevisions(ctx context.Context) ([]*model.LinkedTelevision, error)
+	PhoneSignIn(ctx context.Context) (*model.PhoneSignIn, error)
 }
 type SeasonResolver interface {
 	Episodes(ctx context.Context, obj *model.Season) ([]*model.Episode, error)
@@ -561,6 +612,8 @@ type SubscriptionResolver interface {
 	Streams(ctx context.Context, id string) (<-chan *model.StreamUpdate, error)
 	Together(ctx context.Context) (<-chan *model.TogetherUpdate, error)
 	Challenges(ctx context.Context) (<-chan *model.Challenge, error)
+	TelevisionStreaming(ctx context.Context) (<-chan bool, error)
+	TelevisionSignIn(ctx context.Context) (<-chan *model.TelevisionSignIn, error)
 }
 type TitleResolver interface {
 	Credits(ctx context.Context, obj *model.Title) ([]*model.Credit, error)
@@ -883,6 +936,44 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 
 		return e.ComplexityRoot.HistoryEntry.Title(childComplexity), true
 
+	case "LinkedPhone.enabled":
+		if e.ComplexityRoot.LinkedPhone.Enabled == nil {
+			break
+		}
+
+		return e.ComplexityRoot.LinkedPhone.Enabled(childComplexity), true
+	case "LinkedPhone.name":
+		if e.ComplexityRoot.LinkedPhone.Name == nil {
+			break
+		}
+
+		return e.ComplexityRoot.LinkedPhone.Name(childComplexity), true
+	case "LinkedPhone.reachable":
+		if e.ComplexityRoot.LinkedPhone.Reachable == nil {
+			break
+		}
+
+		return e.ComplexityRoot.LinkedPhone.Reachable(childComplexity), true
+
+	case "LinkedTelevision.id":
+		if e.ComplexityRoot.LinkedTelevision.ID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.LinkedTelevision.ID(childComplexity), true
+	case "LinkedTelevision.name":
+		if e.ComplexityRoot.LinkedTelevision.Name == nil {
+			break
+		}
+
+		return e.ComplexityRoot.LinkedTelevision.Name(childComplexity), true
+	case "LinkedTelevision.pairedAt":
+		if e.ComplexityRoot.LinkedTelevision.PairedAt == nil {
+			break
+		}
+
+		return e.ComplexityRoot.LinkedTelevision.PairedAt(childComplexity), true
+
 	case "MoreWithRow.becauseOf":
 		if e.ComplexityRoot.MoreWithRow.BecauseOf == nil {
 			break
@@ -902,6 +993,17 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 
 		return e.ComplexityRoot.MoreWithRow.Person(childComplexity), true
 
+	case "Mutation.acceptTelevisionPairing":
+		if e.ComplexityRoot.Mutation.AcceptTelevisionPairing == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_acceptTelevisionPairing_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.AcceptTelevisionPairing(childComplexity, args["link"].(string)), true
 	case "Mutation.addToWatchlist":
 		if e.ComplexityRoot.Mutation.AddToWatchlist == nil {
 			break
@@ -924,6 +1026,17 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Mutation.AdoptStream(childComplexity, args["mediaId"].(string), args["url"].(string), args["plugin"].(string), args["label"].(*string)), true
+	case "Mutation.answerTelevisionSignIn":
+		if e.ComplexityRoot.Mutation.AnswerTelevisionSignIn == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_answerTelevisionSignIn_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.AnswerTelevisionSignIn(childComplexity, args["code"].(string), args["state"].(string)), true
 	case "Mutation.checkNotifications":
 		if e.ComplexityRoot.Mutation.CheckNotifications == nil {
 			break
@@ -980,6 +1093,17 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Mutation.CreateProfile(childComplexity, args["name"].(string), args["avatarUrl"].(*string), args["pin"].(*string), args["isChild"].(*bool), args["languages"].([]string)), true
+	case "Mutation.declineTelevisionSignIn":
+		if e.ComplexityRoot.Mutation.DeclineTelevisionSignIn == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_declineTelevisionSignIn_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.DeclineTelevisionSignIn(childComplexity, args["televisionId"].(string)), true
 	case "Mutation.deleteDownload":
 		if e.ComplexityRoot.Mutation.DeleteDownload == nil {
 			break
@@ -1085,6 +1209,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Mutation.MarkNotificationsRead(childComplexity, args["profileId"].(string)), true
+	case "Mutation.offerPhonePairing":
+		if e.ComplexityRoot.Mutation.OfferPhonePairing == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Mutation.OfferPhonePairing(childComplexity), true
 	case "Mutation.openDownloadsFolder":
 		if e.ComplexityRoot.Mutation.OpenDownloadsFolder == nil {
 			break
@@ -1190,6 +1320,23 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Mutation.SetRating(childComplexity, args["profileId"].(string), args["mediaId"].(string), args["rating"].(float64)), true
+	case "Mutation.setStreamThroughPhone":
+		if e.ComplexityRoot.Mutation.SetStreamThroughPhone == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_setStreamThroughPhone_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.SetStreamThroughPhone(childComplexity, args["enabled"].(bool)), true
+	case "Mutation.signInThroughPhone":
+		if e.ComplexityRoot.Mutation.SignInThroughPhone == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Mutation.SignInThroughPhone(childComplexity), true
 	case "Mutation.signOutOfNeoworks":
 		if e.ComplexityRoot.Mutation.SignOutOfNeoworks == nil {
 			break
@@ -1230,6 +1377,23 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Mutation.SyncNeoworksSoon(childComplexity), true
+	case "Mutation.unpairPhone":
+		if e.ComplexityRoot.Mutation.UnpairPhone == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Mutation.UnpairPhone(childComplexity), true
+	case "Mutation.unpairTelevision":
+		if e.ComplexityRoot.Mutation.UnpairTelevision == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_unpairTelevision_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.UnpairTelevision(childComplexity, args["id"].(string)), true
 	case "Mutation.updatePlugins":
 		if e.ComplexityRoot.Mutation.UpdatePlugins == nil {
 			break
@@ -1456,6 +1620,19 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Person.TmdbID(childComplexity), true
+
+	case "PhoneSignIn.failure":
+		if e.ComplexityRoot.PhoneSignIn.Failure == nil {
+			break
+		}
+
+		return e.ComplexityRoot.PhoneSignIn.Failure(childComplexity), true
+	case "PhoneSignIn.waiting":
+		if e.ComplexityRoot.PhoneSignIn.Waiting == nil {
+			break
+		}
+
+		return e.ComplexityRoot.PhoneSignIn.Waiting(childComplexity), true
 
 	case "PinCheck.success":
 		if e.ComplexityRoot.PinCheck.Success == nil {
@@ -1843,6 +2020,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Query.LikedTitles(childComplexity, args["profileId"].(string), args["limit"].(*int)), true
+	case "Query.linkedTelevisions":
+		if e.ComplexityRoot.Query.LinkedTelevisions == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Query.LinkedTelevisions(childComplexity), true
 	case "Query.moreWith":
 		if e.ComplexityRoot.Query.MoreWith == nil {
 			break
@@ -1893,6 +2076,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Query.Person(childComplexity, args["id"].(string)), true
+	case "Query.phoneSignIn":
+		if e.ComplexityRoot.Query.PhoneSignIn == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Query.PhoneSignIn(childComplexity), true
 	case "Query.plugins":
 		if e.ComplexityRoot.Query.Plugins == nil {
 			break
@@ -2221,6 +2410,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 
 		return e.ComplexityRoot.SkipSegment.StartSeconds(childComplexity), true
 
+	case "Status.linkedPhone":
+		if e.ComplexityRoot.Status.LinkedPhone == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Status.LinkedPhone(childComplexity), true
 	case "Status.requireVpn":
 		if e.ComplexityRoot.Status.RequireVpn == nil {
 			break
@@ -2349,6 +2544,18 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Subscription.Streams(childComplexity, args["id"].(string)), true
+	case "Subscription.televisionSignIn":
+		if e.ComplexityRoot.Subscription.TelevisionSignIn == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Subscription.TelevisionSignIn(childComplexity), true
+	case "Subscription.televisionStreaming":
+		if e.ComplexityRoot.Subscription.TelevisionStreaming == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Subscription.TelevisionStreaming(childComplexity), true
 	case "Subscription.together":
 		if e.ComplexityRoot.Subscription.Together == nil {
 			break
@@ -2404,6 +2611,38 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Subtitle.VttURL(childComplexity), true
+
+	case "TelevisionPairing.body":
+		if e.ComplexityRoot.TelevisionPairing.Body == nil {
+			break
+		}
+
+		return e.ComplexityRoot.TelevisionPairing.Body(childComplexity), true
+	case "TelevisionPairing.television":
+		if e.ComplexityRoot.TelevisionPairing.Television == nil {
+			break
+		}
+
+		return e.ComplexityRoot.TelevisionPairing.Television(childComplexity), true
+	case "TelevisionPairing.urls":
+		if e.ComplexityRoot.TelevisionPairing.Urls == nil {
+			break
+		}
+
+		return e.ComplexityRoot.TelevisionPairing.Urls(childComplexity), true
+
+	case "TelevisionSignIn.page":
+		if e.ComplexityRoot.TelevisionSignIn.Page == nil {
+			break
+		}
+
+		return e.ComplexityRoot.TelevisionSignIn.Page(childComplexity), true
+	case "TelevisionSignIn.television":
+		if e.ComplexityRoot.TelevisionSignIn.Television == nil {
+			break
+		}
+
+		return e.ComplexityRoot.TelevisionSignIn.Television(childComplexity), true
 
 	case "Title.backdropPath":
 		if e.ComplexityRoot.Title.BackdropPath == nil {
@@ -3258,11 +3497,13 @@ type Status {
   tmdbConfigured: Boolean!
   "False while the last TMDB request got no answer (offline, or a VPN or DNS filter blocks it)."
   tmdbReachable: Boolean!
-  "Whether the backend's traffic to the internet goes through a VPN."
+  "Whether the traffic to streaming sites goes through a VPN: the paired phone's while a TV streams through it."
   vpnConnected: Boolean!
   "A VPN is up, but Otter's traffic skips it (e.g. Otter is excluded by the VPN's split tunnelling)."
   vpnBypassed: Boolean!
   requireVpn: Boolean!
+  "The phone this TV is paired with; null without one."
+  linkedPhone: LinkedPhone
 }
 
 enum NotificationKind {
@@ -3431,6 +3672,45 @@ type Query {
   status: Status!
   "The household's Neoworks account, which syncs profiles, history, lists, ratings and settings between devices."
   neoworksAccount: NeoworksAccount!
+  "TVs paired with this phone, which stream through it; oldest first."
+  linkedTelevisions: [LinkedTelevision!]!
+  "TV: how signing in to Neoworks through the paired phone goes; null when it wasn't tried since the pairing."
+  phoneSignIn: PhoneSignIn
+}
+
+type PhoneSignIn {
+  "The phone is asked and nobody has confirmed there yet."
+  waiting: Boolean!
+  "Why it ended without an account; null while waiting and when it worked."
+  failure: String
+}
+
+"A TV that asks its phone to sign it in to Neoworks."
+type TelevisionSignIn {
+  television: LinkedTelevision!
+  "The TV's sign-in page, to open in the phone's browser."
+  page: String!
+}
+
+"The phone a TV is paired with."
+type LinkedPhone {
+  name: String!
+  "Whether the TV's lookups and streams go through the phone."
+  enabled: Boolean!
+  reachable: Boolean!
+}
+
+type LinkedTelevision {
+  id: ID!
+  name: String!
+  pairedAt: String!
+}
+
+"What the phone app posts to the TV to finish pairing: body (JSON) to the first of urls that answers."
+type TelevisionPairing {
+  television: LinkedTelevision!
+  urls: [String!]!
+  body: String!
 }
 
 type NeoworksAccount {
@@ -3541,6 +3821,23 @@ type Mutation {
   syncNeoworks: NeoworksAccount!
   "Starts a sync in the background and returns at once; the apps call it when they open."
   syncNeoworksSoon: Boolean!
+
+  "TV: the link to show as a QR code for a phone to scan. Valid for 10 minutes and one phone; replaces an earlier one."
+  offerPhonePairing: String!
+  "TV: whether lookups and streams go through the paired phone."
+  setStreamThroughPhone(enabled: Boolean!): Boolean!
+  "TV: ends the pairing."
+  unpairPhone: Boolean!
+  "Phone: accepts a scanned link and stores the TV. The app sends the answer; when the TV refuses it, unpair the TV again."
+  acceptTelevisionPairing(link: String!): TelevisionPairing!
+  "Phone: removes a paired TV and cuts its streams."
+  unpairTelevision(id: ID!): Boolean!
+  "TV: asks the paired phone to sign this TV in to Neoworks; pairing does so on its own. Follow it with phoneSignIn and neoworksAccount."
+  signInThroughPhone: Boolean!
+  "Phone: takes a sign-in callback for the TV that started it and returns that TV; null when it is the phone's own (completeNeoworksSignIn)."
+  answerTelevisionSignIn(code: String!, state: String!): LinkedTelevision
+  "Phone: refuses to sign a TV in."
+  declineTelevisionSignIn(televisionId: ID!): Boolean!
 }
 
 type PluginUpdate {
@@ -3563,6 +3860,10 @@ type Subscription {
   together: TogetherUpdate!
   "Bot checks to solve, for the phone app; while it listens, plugins that need solving are available."
   challenges: Challenge!
+  "Phone: whether a paired TV streams through it, now and on every change."
+  televisionStreaming: Boolean!
+  "Phone: the TV that waits to be signed in to Neoworks, now and on every change; null when none does."
+  televisionSignIn: TelevisionSignIn
 }
 `, BuiltIn: false},
 }
@@ -3714,6 +4015,30 @@ func (ec *executionContext) childFields_HistoryEntry(ctx context.Context, field 
 	return nil, fmt.Errorf("no field named %q was found under type HistoryEntry", field.Name)
 }
 
+func (ec *executionContext) childFields_LinkedPhone(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "name":
+		return ec.fieldContext_LinkedPhone_name(ctx, field)
+	case "enabled":
+		return ec.fieldContext_LinkedPhone_enabled(ctx, field)
+	case "reachable":
+		return ec.fieldContext_LinkedPhone_reachable(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type LinkedPhone", field.Name)
+}
+
+func (ec *executionContext) childFields_LinkedTelevision(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "id":
+		return ec.fieldContext_LinkedTelevision_id(ctx, field)
+	case "name":
+		return ec.fieldContext_LinkedTelevision_name(ctx, field)
+	case "pairedAt":
+		return ec.fieldContext_LinkedTelevision_pairedAt(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type LinkedTelevision", field.Name)
+}
+
 func (ec *executionContext) childFields_MoreWithRow(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 	switch field.Name {
 	case "person":
@@ -3804,6 +4129,16 @@ func (ec *executionContext) childFields_Person(ctx context.Context, field graphq
 		return ec.fieldContext_Person_recommendedFor(ctx, field)
 	}
 	return nil, fmt.Errorf("no field named %q was found under type Person", field.Name)
+}
+
+func (ec *executionContext) childFields_PhoneSignIn(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "waiting":
+		return ec.fieldContext_PhoneSignIn_waiting(ctx, field)
+	case "failure":
+		return ec.fieldContext_PhoneSignIn_failure(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type PhoneSignIn", field.Name)
 }
 
 func (ec *executionContext) childFields_PinCheck(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
@@ -4038,6 +4373,8 @@ func (ec *executionContext) childFields_Status(ctx context.Context, field graphq
 		return ec.fieldContext_Status_vpnBypassed(ctx, field)
 	case "requireVpn":
 		return ec.fieldContext_Status_requireVpn(ctx, field)
+	case "linkedPhone":
+		return ec.fieldContext_Status_linkedPhone(ctx, field)
 	}
 	return nil, fmt.Errorf("no field named %q was found under type Status", field.Name)
 }
@@ -4100,6 +4437,28 @@ func (ec *executionContext) childFields_Subtitle(ctx context.Context, field grap
 		return ec.fieldContext_Subtitle_srtUrl(ctx, field)
 	}
 	return nil, fmt.Errorf("no field named %q was found under type Subtitle", field.Name)
+}
+
+func (ec *executionContext) childFields_TelevisionPairing(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "television":
+		return ec.fieldContext_TelevisionPairing_television(ctx, field)
+	case "urls":
+		return ec.fieldContext_TelevisionPairing_urls(ctx, field)
+	case "body":
+		return ec.fieldContext_TelevisionPairing_body(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type TelevisionPairing", field.Name)
+}
+
+func (ec *executionContext) childFields_TelevisionSignIn(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "television":
+		return ec.fieldContext_TelevisionSignIn_television(ctx, field)
+	case "page":
+		return ec.fieldContext_TelevisionSignIn_page(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type TelevisionSignIn", field.Name)
 }
 
 func (ec *executionContext) childFields_Title(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
@@ -4390,6 +4749,20 @@ func (ec *executionContext) field_Episode_progress_args(ctx context.Context, raw
 	return args, nil
 }
 
+func (ec *executionContext) field_Mutation_acceptTelevisionPairing_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "link",
+		func(ctx context.Context, v any) (string, error) {
+			return ec.unmarshalNString2string(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["link"] = arg0
+	return args, nil
+}
+
 func (ec *executionContext) field_Mutation_addToWatchlist_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
 	var err error
 	args := map[string]any{}
@@ -4447,6 +4820,28 @@ func (ec *executionContext) field_Mutation_adoptStream_args(ctx context.Context,
 		return nil, err
 	}
 	args["label"] = arg3
+	return args, nil
+}
+
+func (ec *executionContext) field_Mutation_answerTelevisionSignIn_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "code",
+		func(ctx context.Context, v any) (string, error) {
+			return ec.unmarshalNString2string(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["code"] = arg0
+	arg1, err := graphql.ProcessArgField(ctx, rawArgs, "state",
+		func(ctx context.Context, v any) (string, error) {
+			return ec.unmarshalNString2string(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["state"] = arg1
 	return args, nil
 }
 
@@ -4575,6 +4970,20 @@ func (ec *executionContext) field_Mutation_createProfile_args(ctx context.Contex
 		return nil, err
 	}
 	args["languages"] = arg4
+	return args, nil
+}
+
+func (ec *executionContext) field_Mutation_declineTelevisionSignIn_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "televisionId",
+		func(ctx context.Context, v any) (string, error) {
+			return ec.unmarshalNID2string(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["televisionId"] = arg0
 	return args, nil
 }
 
@@ -4950,6 +5359,20 @@ func (ec *executionContext) field_Mutation_setRating_args(ctx context.Context, r
 	return args, nil
 }
 
+func (ec *executionContext) field_Mutation_setStreamThroughPhone_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "enabled",
+		func(ctx context.Context, v any) (bool, error) {
+			return ec.unmarshalNBoolean2bool(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["enabled"] = arg0
+	return args, nil
+}
+
 func (ec *executionContext) field_Mutation_startDownload_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
 	var err error
 	args := map[string]any{}
@@ -4991,6 +5414,20 @@ func (ec *executionContext) field_Mutation_startNeoworksSignIn_args(ctx context.
 		return nil, err
 	}
 	args["returnTo"] = arg0
+	return args, nil
+}
+
+func (ec *executionContext) field_Mutation_unpairTelevision_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "id",
+		func(ctx context.Context, v any) (string, error) {
+			return ec.unmarshalNID2string(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["id"] = arg0
 	return args, nil
 }
 
@@ -7139,6 +7576,144 @@ func (ec *executionContext) fieldContext_HistoryEntry_progress(_ context.Context
 	return fc, nil
 }
 
+func (ec *executionContext) _LinkedPhone_name(ctx context.Context, field graphql.CollectedField, obj *model.LinkedPhone) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_LinkedPhone_name(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Name, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_LinkedPhone_name(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("LinkedPhone", field, false, false, errors.New("field of type String does not have child fields"))
+}
+
+func (ec *executionContext) _LinkedPhone_enabled(ctx context.Context, field graphql.CollectedField, obj *model.LinkedPhone) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_LinkedPhone_enabled(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Enabled, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v bool) graphql.Marshaler {
+			return ec.marshalNBoolean2bool(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_LinkedPhone_enabled(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("LinkedPhone", field, false, false, errors.New("field of type Boolean does not have child fields"))
+}
+
+func (ec *executionContext) _LinkedPhone_reachable(ctx context.Context, field graphql.CollectedField, obj *model.LinkedPhone) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_LinkedPhone_reachable(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Reachable, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v bool) graphql.Marshaler {
+			return ec.marshalNBoolean2bool(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_LinkedPhone_reachable(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("LinkedPhone", field, false, false, errors.New("field of type Boolean does not have child fields"))
+}
+
+func (ec *executionContext) _LinkedTelevision_id(ctx context.Context, field graphql.CollectedField, obj *model.LinkedTelevision) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_LinkedTelevision_id(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.ID, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNID2string(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_LinkedTelevision_id(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("LinkedTelevision", field, false, false, errors.New("field of type ID does not have child fields"))
+}
+
+func (ec *executionContext) _LinkedTelevision_name(ctx context.Context, field graphql.CollectedField, obj *model.LinkedTelevision) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_LinkedTelevision_name(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Name, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_LinkedTelevision_name(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("LinkedTelevision", field, false, false, errors.New("field of type String does not have child fields"))
+}
+
+func (ec *executionContext) _LinkedTelevision_pairedAt(ctx context.Context, field graphql.CollectedField, obj *model.LinkedTelevision) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_LinkedTelevision_pairedAt(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.PairedAt, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_LinkedTelevision_pairedAt(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("LinkedTelevision", field, false, false, errors.New("field of type String does not have child fields"))
+}
+
 func (ec *executionContext) _MoreWithRow_person(ctx context.Context, field graphql.CollectedField, obj *model.MoreWithRow) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -8722,6 +9297,295 @@ func (ec *executionContext) fieldContext_Mutation_syncNeoworksSoon(_ context.Con
 	return graphql.NewScalarFieldContext("Mutation", field, true, true, errors.New("field of type Boolean does not have child fields"))
 }
 
+func (ec *executionContext) _Mutation_offerPhonePairing(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Mutation_offerPhonePairing(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return ec.Resolvers.Mutation().OfferPhonePairing(ctx)
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Mutation_offerPhonePairing(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("Mutation", field, true, true, errors.New("field of type String does not have child fields"))
+}
+
+func (ec *executionContext) _Mutation_setStreamThroughPhone(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Mutation_setStreamThroughPhone(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Mutation().SetStreamThroughPhone(ctx, fc.Args["enabled"].(bool))
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v bool) graphql.Marshaler {
+			return ec.marshalNBoolean2bool(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Mutation_setStreamThroughPhone(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Boolean does not have child fields")
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_setStreamThroughPhone_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Mutation_unpairPhone(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Mutation_unpairPhone(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return ec.Resolvers.Mutation().UnpairPhone(ctx)
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v bool) graphql.Marshaler {
+			return ec.marshalNBoolean2bool(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Mutation_unpairPhone(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("Mutation", field, true, true, errors.New("field of type Boolean does not have child fields"))
+}
+
+func (ec *executionContext) _Mutation_acceptTelevisionPairing(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Mutation_acceptTelevisionPairing(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Mutation().AcceptTelevisionPairing(ctx, fc.Args["link"].(string))
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.TelevisionPairing) graphql.Marshaler {
+			return ec.marshalNTelevisionPairing2ᚖgithubᚗcomᚋLetsmoeᚋotterᚋinternalᚋapiᚋgraphqlᚋmodelᚐTelevisionPairing(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Mutation_acceptTelevisionPairing(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_TelevisionPairing(ctx, field)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_acceptTelevisionPairing_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Mutation_unpairTelevision(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Mutation_unpairTelevision(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Mutation().UnpairTelevision(ctx, fc.Args["id"].(string))
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v bool) graphql.Marshaler {
+			return ec.marshalNBoolean2bool(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Mutation_unpairTelevision(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Boolean does not have child fields")
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_unpairTelevision_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Mutation_signInThroughPhone(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Mutation_signInThroughPhone(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return ec.Resolvers.Mutation().SignInThroughPhone(ctx)
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v bool) graphql.Marshaler {
+			return ec.marshalNBoolean2bool(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Mutation_signInThroughPhone(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("Mutation", field, true, true, errors.New("field of type Boolean does not have child fields"))
+}
+
+func (ec *executionContext) _Mutation_answerTelevisionSignIn(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Mutation_answerTelevisionSignIn(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Mutation().AnswerTelevisionSignIn(ctx, fc.Args["code"].(string), fc.Args["state"].(string))
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.LinkedTelevision) graphql.Marshaler {
+			return ec.marshalOLinkedTelevision2ᚖgithubᚗcomᚋLetsmoeᚋotterᚋinternalᚋapiᚋgraphqlᚋmodelᚐLinkedTelevision(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_Mutation_answerTelevisionSignIn(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_LinkedTelevision(ctx, field)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_answerTelevisionSignIn_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Mutation_declineTelevisionSignIn(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Mutation_declineTelevisionSignIn(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Mutation().DeclineTelevisionSignIn(ctx, fc.Args["televisionId"].(string))
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v bool) graphql.Marshaler {
+			return ec.marshalNBoolean2bool(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Mutation_declineTelevisionSignIn(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Boolean does not have child fields")
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_declineTelevisionSignIn_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
 func (ec *executionContext) _NeoworksAccount_signedIn(ctx context.Context, field graphql.CollectedField, obj *model.NeoworksAccount) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -9454,6 +10318,52 @@ func (ec *executionContext) fieldContext_Person_recommendedFor(ctx context.Conte
 		return fc, err
 	}
 	return fc, nil
+}
+
+func (ec *executionContext) _PhoneSignIn_waiting(ctx context.Context, field graphql.CollectedField, obj *model.PhoneSignIn) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_PhoneSignIn_waiting(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Waiting, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v bool) graphql.Marshaler {
+			return ec.marshalNBoolean2bool(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_PhoneSignIn_waiting(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("PhoneSignIn", field, false, false, errors.New("field of type Boolean does not have child fields"))
+}
+
+func (ec *executionContext) _PhoneSignIn_failure(ctx context.Context, field graphql.CollectedField, obj *model.PhoneSignIn) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_PhoneSignIn_failure(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Failure, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
+			return ec.marshalOString2ᚖstring(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_PhoneSignIn_failure(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("PhoneSignIn", field, false, false, errors.New("field of type String does not have child fields"))
 }
 
 func (ec *executionContext) _PinCheck_success(ctx context.Context, field graphql.CollectedField, obj *model.PinCheck) (ret graphql.Marshaler) {
@@ -11718,6 +12628,70 @@ func (ec *executionContext) fieldContext_Query_neoworksAccount(_ context.Context
 	return fc, nil
 }
 
+func (ec *executionContext) _Query_linkedTelevisions(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Query_linkedTelevisions(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return ec.Resolvers.Query().LinkedTelevisions(ctx)
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v []*model.LinkedTelevision) graphql.Marshaler {
+			return ec.marshalNLinkedTelevision2ᚕᚖgithubᚗcomᚋLetsmoeᚋotterᚋinternalᚋapiᚋgraphqlᚋmodelᚐLinkedTelevisionᚄ(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Query_linkedTelevisions(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Query",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_LinkedTelevision(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Query_phoneSignIn(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Query_phoneSignIn(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return ec.Resolvers.Query().PhoneSignIn(ctx)
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.PhoneSignIn) graphql.Marshaler {
+			return ec.marshalOPhoneSignIn2ᚖgithubᚗcomᚋLetsmoeᚋotterᚋinternalᚋapiᚋgraphqlᚋmodelᚐPhoneSignIn(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_Query_phoneSignIn(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Query",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_PhoneSignIn(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
 func (ec *executionContext) _Query___type(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -12672,6 +13646,38 @@ func (ec *executionContext) fieldContext_Status_requireVpn(_ context.Context, fi
 	return graphql.NewScalarFieldContext("Status", field, false, false, errors.New("field of type Boolean does not have child fields"))
 }
 
+func (ec *executionContext) _Status_linkedPhone(ctx context.Context, field graphql.CollectedField, obj *model.Status) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Status_linkedPhone(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.LinkedPhone, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.LinkedPhone) graphql.Marshaler {
+			return ec.marshalOLinkedPhone2ᚖgithubᚗcomᚋLetsmoeᚋotterᚋinternalᚋapiᚋgraphqlᚋmodelᚐLinkedPhone(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_Status_linkedPhone(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Status",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_LinkedPhone(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
 func (ec *executionContext) _Stream_id(ctx context.Context, field graphql.CollectedField, obj *model.Stream) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -13088,6 +14094,61 @@ func (ec *executionContext) fieldContext_Subscription_challenges(_ context.Conte
 	return fc, nil
 }
 
+func (ec *executionContext) _Subscription_televisionStreaming(ctx context.Context, field graphql.CollectedField) (ret func(ctx context.Context) graphql.Marshaler) {
+	return graphql.ResolveFieldStream(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Subscription_televisionStreaming(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return ec.Resolvers.Subscription().TelevisionStreaming(ctx)
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v bool) graphql.Marshaler {
+			return ec.marshalNBoolean2bool(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Subscription_televisionStreaming(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("Subscription", field, true, true, errors.New("field of type Boolean does not have child fields"))
+}
+
+func (ec *executionContext) _Subscription_televisionSignIn(ctx context.Context, field graphql.CollectedField) (ret func(ctx context.Context) graphql.Marshaler) {
+	return graphql.ResolveFieldStream(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Subscription_televisionSignIn(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return ec.Resolvers.Subscription().TelevisionSignIn(ctx)
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.TelevisionSignIn) graphql.Marshaler {
+			return ec.marshalOTelevisionSignIn2ᚖgithubᚗcomᚋLetsmoeᚋotterᚋinternalᚋapiᚋgraphqlᚋmodelᚐTelevisionSignIn(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_Subscription_televisionSignIn(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Subscription",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_TelevisionSignIn(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
 func (ec *executionContext) _Subtitle_id(ctx context.Context, field graphql.CollectedField, obj *model.Subtitle) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -13270,6 +14331,139 @@ func (ec *executionContext) _Subtitle_srtUrl(ctx context.Context, field graphql.
 }
 func (ec *executionContext) fieldContext_Subtitle_srtUrl(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	return graphql.NewScalarFieldContext("Subtitle", field, false, false, errors.New("field of type String does not have child fields"))
+}
+
+func (ec *executionContext) _TelevisionPairing_television(ctx context.Context, field graphql.CollectedField, obj *model.TelevisionPairing) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_TelevisionPairing_television(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Television, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.LinkedTelevision) graphql.Marshaler {
+			return ec.marshalNLinkedTelevision2ᚖgithubᚗcomᚋLetsmoeᚋotterᚋinternalᚋapiᚋgraphqlᚋmodelᚐLinkedTelevision(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_TelevisionPairing_television(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "TelevisionPairing",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_LinkedTelevision(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _TelevisionPairing_urls(ctx context.Context, field graphql.CollectedField, obj *model.TelevisionPairing) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_TelevisionPairing_urls(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Urls, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v []string) graphql.Marshaler {
+			return ec.marshalNString2ᚕstringᚄ(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_TelevisionPairing_urls(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("TelevisionPairing", field, false, false, errors.New("field of type String does not have child fields"))
+}
+
+func (ec *executionContext) _TelevisionPairing_body(ctx context.Context, field graphql.CollectedField, obj *model.TelevisionPairing) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_TelevisionPairing_body(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Body, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_TelevisionPairing_body(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("TelevisionPairing", field, false, false, errors.New("field of type String does not have child fields"))
+}
+
+func (ec *executionContext) _TelevisionSignIn_television(ctx context.Context, field graphql.CollectedField, obj *model.TelevisionSignIn) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_TelevisionSignIn_television(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Television, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.LinkedTelevision) graphql.Marshaler {
+			return ec.marshalNLinkedTelevision2ᚖgithubᚗcomᚋLetsmoeᚋotterᚋinternalᚋapiᚋgraphqlᚋmodelᚐLinkedTelevision(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_TelevisionSignIn_television(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "TelevisionSignIn",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_LinkedTelevision(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _TelevisionSignIn_page(ctx context.Context, field graphql.CollectedField, obj *model.TelevisionSignIn) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_TelevisionSignIn_page(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Page, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_TelevisionSignIn_page(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("TelevisionSignIn", field, false, false, errors.New("field of type String does not have child fields"))
 }
 
 func (ec *executionContext) _Title_id(ctx context.Context, field graphql.CollectedField, obj *model.Title) (ret graphql.Marshaler) {
@@ -16657,6 +17851,104 @@ func (ec *executionContext) _HistoryEntry(ctx context.Context, sel ast.Selection
 	return out
 }
 
+var linkedPhoneImplementors = []string{"LinkedPhone"}
+
+func (ec *executionContext) _LinkedPhone(ctx context.Context, sel ast.SelectionSet, obj *model.LinkedPhone) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, linkedPhoneImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("LinkedPhone")
+		case "name":
+			out.Values[i] = ec._LinkedPhone_name(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "enabled":
+			out.Values[i] = ec._LinkedPhone_enabled(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "reachable":
+			out.Values[i] = ec._LinkedPhone_reachable(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.Deferred, int32(min(len(deferred), math.MaxInt32)))
+
+	for label, dfs := range deferred {
+		ec.ProcessDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
+var linkedTelevisionImplementors = []string{"LinkedTelevision"}
+
+func (ec *executionContext) _LinkedTelevision(ctx context.Context, sel ast.SelectionSet, obj *model.LinkedTelevision) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, linkedTelevisionImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("LinkedTelevision")
+		case "id":
+			out.Values[i] = ec._LinkedTelevision_id(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "name":
+			out.Values[i] = ec._LinkedTelevision_name(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "pairedAt":
+			out.Values[i] = ec._LinkedTelevision_pairedAt(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.Deferred, int32(min(len(deferred), math.MaxInt32)))
+
+	for label, dfs := range deferred {
+		ec.ProcessDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
 var moreWithRowImplementors = []string{"MoreWithRow"}
 
 func (ec *executionContext) _MoreWithRow(ctx context.Context, sel ast.SelectionSet, obj *model.MoreWithRow) graphql.Marshaler {
@@ -16980,6 +18272,59 @@ func (ec *executionContext) _Mutation(ctx context.Context, sel ast.SelectionSet)
 		case "syncNeoworksSoon":
 			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
 				return ec._Mutation_syncNeoworksSoon(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "offerPhonePairing":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_offerPhonePairing(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "setStreamThroughPhone":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_setStreamThroughPhone(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "unpairPhone":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_unpairPhone(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "acceptTelevisionPairing":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_acceptTelevisionPairing(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "unpairTelevision":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_unpairTelevision(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "signInThroughPhone":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_signInThroughPhone(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "answerTelevisionSignIn":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_answerTelevisionSignIn(ctx, field)
+			})
+		case "declineTelevisionSignIn":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_declineTelevisionSignIn(ctx, field)
 			})
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
@@ -17317,6 +18662,47 @@ func (ec *executionContext) _Person(ctx context.Context, sel ast.SelectionSet, o
 			}
 
 			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.Deferred, int32(min(len(deferred), math.MaxInt32)))
+
+	for label, dfs := range deferred {
+		ec.ProcessDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
+var phoneSignInImplementors = []string{"PhoneSignIn"}
+
+func (ec *executionContext) _PhoneSignIn(ctx context.Context, sel ast.SelectionSet, obj *model.PhoneSignIn) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, phoneSignInImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("PhoneSignIn")
+		case "waiting":
+			out.Values[i] = ec._PhoneSignIn_waiting(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "failure":
+			out.Values[i] = ec._PhoneSignIn_failure(ctx, field, obj)
 		default:
 			panic("unknown field " + strconv.Quote(field.Name))
 		}
@@ -18464,6 +19850,47 @@ func (ec *executionContext) _Query(ctx context.Context, sel ast.SelectionSet) gr
 			}
 
 			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
+		case "linkedTelevisions":
+			field := field
+
+			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
+				defer func() {
+					if r := recover(); r != nil {
+						ec.Error(ctx, ec.Recover(ctx, r))
+					}
+				}()
+				res = ec._Query_linkedTelevisions(ctx, field)
+				if res == graphql.Null {
+					atomic.AddUint32(&fs.Invalids, 1)
+				}
+				return res
+			}
+
+			rrm := func(ctx context.Context) graphql.Marshaler {
+				return ec.OperationContext.RootResolverMiddleware(ctx,
+					func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
+			}
+
+			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
+		case "phoneSignIn":
+			field := field
+
+			innerFunc := func(ctx context.Context, _ *graphql.FieldSet) (res graphql.Marshaler) {
+				defer func() {
+					if r := recover(); r != nil {
+						ec.Error(ctx, ec.Recover(ctx, r))
+					}
+				}()
+				res = ec._Query_phoneSignIn(ctx, field)
+				return res
+			}
+
+			rrm := func(ctx context.Context) graphql.Marshaler {
+				return ec.OperationContext.RootResolverMiddleware(ctx,
+					func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
+			}
+
+			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
 		case "__type":
 			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
 				return ec._Query___type(ctx, field)
@@ -18905,6 +20332,8 @@ func (ec *executionContext) _Status(ctx context.Context, sel ast.SelectionSet, o
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
+		case "linkedPhone":
+			out.Values[i] = ec._Status_linkedPhone(ctx, field, obj)
 		default:
 			panic("unknown field " + strconv.Quote(field.Name))
 		}
@@ -19059,6 +20488,10 @@ func (ec *executionContext) _Subscription(ctx context.Context, sel ast.Selection
 		return ec._Subscription_together(ctx, fields[0])
 	case "challenges":
 		return ec._Subscription_challenges(ctx, fields[0])
+	case "televisionStreaming":
+		return ec._Subscription_televisionStreaming(ctx, fields[0])
+	case "televisionSignIn":
+		return ec._Subscription_televisionSignIn(ctx, fields[0])
 	default:
 		panic("unknown field " + strconv.Quote(fields[0].Name))
 	}
@@ -19109,6 +20542,99 @@ func (ec *executionContext) _Subtitle(ctx context.Context, sel ast.SelectionSet,
 			}
 		case "srtUrl":
 			out.Values[i] = ec._Subtitle_srtUrl(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.Deferred, int32(min(len(deferred), math.MaxInt32)))
+
+	for label, dfs := range deferred {
+		ec.ProcessDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
+var televisionPairingImplementors = []string{"TelevisionPairing"}
+
+func (ec *executionContext) _TelevisionPairing(ctx context.Context, sel ast.SelectionSet, obj *model.TelevisionPairing) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, televisionPairingImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("TelevisionPairing")
+		case "television":
+			out.Values[i] = ec._TelevisionPairing_television(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "urls":
+			out.Values[i] = ec._TelevisionPairing_urls(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "body":
+			out.Values[i] = ec._TelevisionPairing_body(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.Deferred, int32(min(len(deferred), math.MaxInt32)))
+
+	for label, dfs := range deferred {
+		ec.ProcessDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
+var televisionSignInImplementors = []string{"TelevisionSignIn"}
+
+func (ec *executionContext) _TelevisionSignIn(ctx context.Context, sel ast.SelectionSet, obj *model.TelevisionSignIn) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, televisionSignInImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("TelevisionSignIn")
+		case "television":
+			out.Values[i] = ec._TelevisionSignIn_television(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "page":
+			out.Values[i] = ec._TelevisionSignIn_page(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
@@ -20569,6 +22095,32 @@ func (ec *executionContext) marshalNInt2int(ctx context.Context, sel ast.Selecti
 	return res
 }
 
+func (ec *executionContext) marshalNLinkedTelevision2ᚕᚖgithubᚗcomᚋLetsmoeᚋotterᚋinternalᚋapiᚋgraphqlᚋmodelᚐLinkedTelevisionᚄ(ctx context.Context, sel ast.SelectionSet, v []*model.LinkedTelevision) graphql.Marshaler {
+	ret := graphql.MarshalSliceConcurrently(ctx, len(v), 0, false, func(ctx context.Context, i int) graphql.Marshaler {
+		fc := graphql.GetFieldContext(ctx)
+		fc.Result = &v[i]
+		return ec.marshalNLinkedTelevision2ᚖgithubᚗcomᚋLetsmoeᚋotterᚋinternalᚋapiᚋgraphqlᚋmodelᚐLinkedTelevision(ctx, sel, v[i])
+	})
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
+}
+
+func (ec *executionContext) marshalNLinkedTelevision2ᚖgithubᚗcomᚋLetsmoeᚋotterᚋinternalᚋapiᚋgraphqlᚋmodelᚐLinkedTelevision(ctx context.Context, sel ast.SelectionSet, v *model.LinkedTelevision) graphql.Marshaler {
+	if v == nil {
+		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
+			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
+		}
+		return graphql.Null
+	}
+	return ec._LinkedTelevision(ctx, sel, v)
+}
+
 func (ec *executionContext) unmarshalNMediaType2githubᚗcomᚋLetsmoeᚋotterᚋinternalᚋapiᚋgraphqlᚋmodelᚐMediaType(ctx context.Context, v any) (model.MediaType, error) {
 	var res model.MediaType
 	err := res.UnmarshalGQL(v)
@@ -21102,6 +22654,20 @@ func (ec *executionContext) marshalNSubtitleStyle2githubᚗcomᚋLetsmoeᚋotter
 	return v
 }
 
+func (ec *executionContext) marshalNTelevisionPairing2githubᚗcomᚋLetsmoeᚋotterᚋinternalᚋapiᚋgraphqlᚋmodelᚐTelevisionPairing(ctx context.Context, sel ast.SelectionSet, v model.TelevisionPairing) graphql.Marshaler {
+	return ec._TelevisionPairing(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalNTelevisionPairing2ᚖgithubᚗcomᚋLetsmoeᚋotterᚋinternalᚋapiᚋgraphqlᚋmodelᚐTelevisionPairing(ctx context.Context, sel ast.SelectionSet, v *model.TelevisionPairing) graphql.Marshaler {
+	if v == nil {
+		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
+			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
+		}
+		return graphql.Null
+	}
+	return ec._TelevisionPairing(ctx, sel, v)
+}
+
 func (ec *executionContext) marshalNTitle2githubᚗcomᚋLetsmoeᚋotterᚋinternalᚋapiᚋgraphqlᚋmodelᚐTitle(ctx context.Context, sel ast.SelectionSet, v model.Title) graphql.Marshaler {
 	return ec._Title(ctx, sel, &v)
 }
@@ -21531,6 +23097,20 @@ func (ec *executionContext) marshalOInt2ᚖint(ctx context.Context, sel ast.Sele
 	return res
 }
 
+func (ec *executionContext) marshalOLinkedPhone2ᚖgithubᚗcomᚋLetsmoeᚋotterᚋinternalᚋapiᚋgraphqlᚋmodelᚐLinkedPhone(ctx context.Context, sel ast.SelectionSet, v *model.LinkedPhone) graphql.Marshaler {
+	if v == nil {
+		return graphql.Null
+	}
+	return ec._LinkedPhone(ctx, sel, v)
+}
+
+func (ec *executionContext) marshalOLinkedTelevision2ᚖgithubᚗcomᚋLetsmoeᚋotterᚋinternalᚋapiᚋgraphqlᚋmodelᚐLinkedTelevision(ctx context.Context, sel ast.SelectionSet, v *model.LinkedTelevision) graphql.Marshaler {
+	if v == nil {
+		return graphql.Null
+	}
+	return ec._LinkedTelevision(ctx, sel, v)
+}
+
 func (ec *executionContext) unmarshalOMediaType2ᚖgithubᚗcomᚋLetsmoeᚋotterᚋinternalᚋapiᚋgraphqlᚋmodelᚐMediaType(ctx context.Context, v any) (*model.MediaType, error) {
 	if v == nil {
 		return nil, nil
@@ -21566,6 +23146,13 @@ func (ec *executionContext) marshalOPerson2ᚖgithubᚗcomᚋLetsmoeᚋotterᚋi
 		return graphql.Null
 	}
 	return ec._Person(ctx, sel, v)
+}
+
+func (ec *executionContext) marshalOPhoneSignIn2ᚖgithubᚗcomᚋLetsmoeᚋotterᚋinternalᚋapiᚋgraphqlᚋmodelᚐPhoneSignIn(ctx context.Context, sel ast.SelectionSet, v *model.PhoneSignIn) graphql.Marshaler {
+	if v == nil {
+		return graphql.Null
+	}
+	return ec._PhoneSignIn(ctx, sel, v)
 }
 
 func (ec *executionContext) marshalOPluginAccount2ᚖgithubᚗcomᚋLetsmoeᚋotterᚋinternalᚋapiᚋgraphqlᚋmodelᚐPluginAccount(ctx context.Context, sel ast.SelectionSet, v *model.PluginAccount) graphql.Marshaler {
@@ -21659,6 +23246,13 @@ func (ec *executionContext) marshalOSubtitleStyle2ᚖgithubᚗcomᚋLetsmoeᚋot
 		return graphql.Null
 	}
 	return v
+}
+
+func (ec *executionContext) marshalOTelevisionSignIn2ᚖgithubᚗcomᚋLetsmoeᚋotterᚋinternalᚋapiᚋgraphqlᚋmodelᚐTelevisionSignIn(ctx context.Context, sel ast.SelectionSet, v *model.TelevisionSignIn) graphql.Marshaler {
+	if v == nil {
+		return graphql.Null
+	}
+	return ec._TelevisionSignIn(ctx, sel, v)
 }
 
 func (ec *executionContext) marshalOTitle2ᚖgithubᚗcomᚋLetsmoeᚋotterᚋinternalᚋapiᚋgraphqlᚋmodelᚐTitle(ctx context.Context, sel ast.SelectionSet, v *model.Title) graphql.Marshaler {

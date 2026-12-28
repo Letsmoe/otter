@@ -67,6 +67,8 @@ import com.letsmoe.otter.ui.setup.TmdbConnectionOverlay
 import com.letsmoe.otter.ui.setup.TmdbSetupOverlay
 import com.letsmoe.otter.ui.setup.WelcomeOverlay
 import com.letsmoe.otter.ui.television.LostTelevisionHost
+import com.letsmoe.otter.ui.television.PairTelevisionOverlay
+import com.letsmoe.otter.ui.television.SignInTelevisionOverlay
 import com.letsmoe.otter.ui.television.TelevisionNowPlayingBar
 import com.letsmoe.otter.ui.television.TelevisionRemoteHost
 import com.letsmoe.otter.ui.title.LinkedEpisode
@@ -88,6 +90,8 @@ fun OtterApp() {
                 TmdbConnectionOverlay()
                 TmdbSetupOverlay()
                 WelcomeOverlay()
+                SignInTelevisionOverlay()
+                PairTelevisionOverlay()
             }
         }
     }

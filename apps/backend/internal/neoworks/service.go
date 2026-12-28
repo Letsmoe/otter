@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"strings"
 	"sync"
 	"time"
 
@@ -127,6 +128,12 @@ func (s *Service) StartSignIn(ctx context.Context, returnOrigin string) (string,
 	state := signInState(returnOrigin, nonce)
 	s.rememberSignIn(state, verifier)
 	return authorizeURL(s.endpoints, description, s.installName, state, verifier), nil
+}
+
+// IsSignInPage tells whether page is Neoworks' sign-in, e.g. one another
+// device's StartSignIn returned.
+func (s *Service) IsSignInPage(page string) bool {
+	return strings.HasPrefix(page, s.endpoints.authorizePage())
 }
 
 // CompleteSignIn takes the callback's code: it exchanges it, hands the grant to

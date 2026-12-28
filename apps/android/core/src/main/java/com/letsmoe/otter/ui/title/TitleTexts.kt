@@ -1,5 +1,7 @@
 package com.letsmoe.otter.ui.title
 
+import com.letsmoe.otter.vpn.VpnStatus
+
 // How a title page words its facts, credits and Play button; shared by the phone and the TV.
 
 private const val STARRING_COUNT = 3
@@ -81,9 +83,10 @@ fun seriesCreditLines(detail: TitleDetail): List<String> {
     return listOf("Starring: " + detail.cast.take(STARRING_COUNT).joinToString(", ") { member -> member.name })
 }
 
-fun moviePlayLabel(streams: StreamList): String {
+/** [blockedLabel] is VpnStatus.unblockLabel where streams can go through a phone. */
+fun moviePlayLabel(streams: StreamList, blockedLabel: String = VpnStatus.CONNECT_VPN_LABEL): String {
     if (streams.vpnBlocked) {
-        return "Connect to a VPN to watch"
+        return blockedLabel
     }
     if (streams.isBusy) {
         return "Searching sources…"
@@ -94,9 +97,9 @@ fun moviePlayLabel(streams: StreamList): String {
     return "Play"
 }
 
-fun seriesPlayLabel(upNext: UpNext?, vpnBlocked: Boolean): String {
+fun seriesPlayLabel(upNext: UpNext?, vpnBlocked: Boolean, blockedLabel: String = VpnStatus.CONNECT_VPN_LABEL): String {
     if (vpnBlocked) {
-        return "Connect to a VPN to watch"
+        return blockedLabel
     }
     if (upNext == null) {
         return "Play"

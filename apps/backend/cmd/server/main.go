@@ -31,6 +31,7 @@ import (
 	"github.com/Letsmoe/otter/internal/neoworks"
 	"github.com/Letsmoe/otter/internal/netdns"
 	"github.com/Letsmoe/otter/internal/notify"
+	"github.com/Letsmoe/otter/internal/phonelink"
 	"github.com/Letsmoe/otter/internal/plugins"
 	"github.com/Letsmoe/otter/internal/pluginstore"
 	"github.com/Letsmoe/otter/internal/profiles"
@@ -58,9 +59,9 @@ type config struct {
 	// The phone app's loopback encoder for TV streams with captions drawn in; "" elsewhere.
 	overlayStreamURL string
 	publicURL        string
-	dataDir       string
-	pluginDir     string
-	hooksDir      string
+	dataDir          string
+	pluginDir        string
+	hooksDir         string
 	// Folder finished downloads are exported to; "" disables exporting.
 	downloadsDir string
 	tmdbAPIKey   string
@@ -72,8 +73,8 @@ func loadConfig() config {
 	dataDir := envOr("DATA_DIR", "./data")
 	return config{
 		// HOST empty = every interface; the phone app binds to 127.0.0.1.
-		host:          os.Getenv("HOST"),
-		port:          port,
+		host:             os.Getenv("HOST"),
+		port:             port,
 		lanStreamPort:    os.Getenv("LAN_STREAM_PORT"),
 		overlayStreamURL: os.Getenv("OVERLAY_STREAM_URL"),
 		// Externally reachable origin; stream-proxy and blob URLs are built from it.
@@ -176,6 +177,13 @@ func buildServer(ctx context.Context, cfg config, database *db.DB) (serverHandle
 	go tmdbClient.VerifyKey(ctx)
 	streamsAllowed := vpnGate(settingsService)
 	vpn.Require(func() bool { return settingsService.Cached().RequireVpn })
+	phoneLink, err := phonelink.NewService(ctx, database, box, envOr("OTTER_PAIRING_NAME", deviceName()), cfg.lanStreamPort)
+	if err != nil {
+		return serverHandlers{}, err
+	}
+	phoneLink.SetForwardedAddress(os.Getenv("OTTER_PAIRING_ADDRESS"))
+	phoneLink.SetAccount(linkedAccount{neoworks: neoworksService})
+	vpn.SetRelay(phoneLink)
 	libraryService := library.NewService(library.NewStore(database), tmdbClient, registry, runner, hookRunner, streamsAllowed)
 	if err := libraryService.ExpireStreamsIfPluginsChanged(ctx, cacheClient); err != nil {
 		log.Printf("library: expiring streams after a plugin change: %v", err)
@@ -223,6 +231,7 @@ func buildServer(ctx context.Context, cfg config, database *db.DB) (serverHandle
 		VpnStatus:           vpn.Check,
 		Neoworks:            neoworksService,
 		Challenges:          challenges,
+		PhoneLink:           phoneLink,
 	})
 	graphqlHandler, err := gqlapi.NewHandler(resolver)
 	if err != nil {
@@ -242,10 +251,15 @@ func buildServer(ctx context.Context, cfg config, database *db.DB) (serverHandle
 	lanMux.Handle("/api/stream/", streamProxy)
 	lanMux.Handle(storage.RoutePrefix, store.Handler())
 	lanMux.Handle(subtitles.RoutePrefix, subtitleService.Handler())
-	// Every request on the LAN port comes from a TV or Chromecast, so all of them are traced.
+	// Every request for a stream on the LAN port comes from a TV or Chromecast, so all of them are traced.
+	lanStreams := tracing.Middleware("lan", castLogsEnabled, errorreport.Recover(privateNetworkOnly(dlnaHeaders(corsMiddleware(lanMux)))))
+	// Outside those: tunnels take their connection over, and web pages have no business there (no CORS).
+	lanRoot := http.NewServeMux()
+	lanRoot.Handle("/", lanStreams)
+	lanRoot.Handle(phonelink.RoutePrefix, errorreport.Recover(privateNetworkOnly(phoneLink.Handler())))
 	return serverHandlers{
 		api:        tracing.Middleware("api", never, errorreport.Recover(corsMiddleware(mux))),
-		lanStreams: tracing.Middleware("lan", castLogsEnabled, errorreport.Recover(privateNetworkOnly(dlnaHeaders(corsMiddleware(lanMux))))),
+		lanStreams: lanRoot,
 	}, nil
 }
 
@@ -268,17 +282,23 @@ func loadPlugins(ctx context.Context, cfg config, settingsService *settings.Serv
 	return registry, runner, nil
 }
 
-// neoworksInstallName is how the Neoworks account lists this backend: the
-// phone's model from the Android app (OTTER_DEVICE_NAME), else the host name.
+// neoworksInstallName is how the Neoworks account lists this backend.
 func neoworksInstallName() string {
-	device := os.Getenv("OTTER_DEVICE_NAME")
-	if device == "" {
-		device, _ = os.Hostname()
-	}
+	device := deviceName()
 	if device == "" {
 		return "Otter"
 	}
 	return "Otter on " + device
+}
+
+// deviceName is the device's model from the Android app (OTTER_DEVICE_NAME),
+// else the host name.
+func deviceName() string {
+	device := os.Getenv("OTTER_DEVICE_NAME")
+	if device == "" {
+		device, _ = os.Hostname()
+	}
+	return device
 }
 
 // pluginAccounts loads the saved site logins and hands them to plugin calls.

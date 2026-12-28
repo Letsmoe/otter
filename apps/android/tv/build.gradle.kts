@@ -65,5 +65,7 @@ dependencies {
     implementation(libs.media3.ui)
     // Card previews: the trailer in a TextureView, so it clips to the card's rounded corners.
     implementation(libs.media3.ui.compose)
+    // The QR code that pairs a phone.
+    implementation(libs.zxing.core)
     coreLibraryDesugaring(libs.desugar.jdk.libs)
 }

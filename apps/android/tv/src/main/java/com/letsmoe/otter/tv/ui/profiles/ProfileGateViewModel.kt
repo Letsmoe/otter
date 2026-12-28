@@ -14,9 +14,15 @@ import com.letsmoe.otter.profiles.ProfileSession
 import com.letsmoe.otter.profiles.Spotlight
 import com.letsmoe.otter.profiles.fetchSpotlight
 import com.letsmoe.otter.ui.LoadState
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlin.coroutines.cancellation.CancellationException
+
+private const val PROFILES_CHECK_MILLISECONDS = 3_000L
 
 sealed interface GateScreen {
+    /** Setting up the TV, once: pair a phone to stream through. */
+    data object PhoneSetup : GateScreen
     data object Pick : GateScreen
     data class Unlock(val profile: ProfileFields, val thenEdit: Boolean) : GateScreen
     data class Edit(val profile: ProfileFields) : GateScreen
@@ -30,7 +36,7 @@ class ProfileGateViewModel : ViewModel() {
         private set
     var spotlight by mutableStateOf<Spotlight?>(null)
         private set
-    var screen by mutableStateOf<GateScreen>(GateScreen.Pick)
+    var screen by mutableStateOf(firstScreen())
         private set
     var managing by mutableStateOf(false)
 
@@ -44,15 +50,42 @@ class ProfileGateViewModel : ViewModel() {
         viewModelScope.launch {
             OtterApi.awaitBackend()
             try {
-                val data = OtterApi.client.query(ProfilesQuery()).execute().dataOrThrow()
-                profiles = LoadState.Loaded(data.profiles.map { profile -> profile.profileFields })
+                profiles = LoadState.Loaded(fetchProfiles())
             } catch (error: Exception) {
                 profiles = LoadState.Failed("Can't reach the Otter server.")
             }
         }
     }
 
+    /** Shows profiles that sync brings in while the picker is open, e.g. right after setting up the TV. */
+    suspend fun followProfiles() {
+        while (true) {
+            delay(PROFILES_CHECK_MILLISECONDS)
+            try {
+                profiles = LoadState.Loaded(fetchProfiles())
+            } catch (cancellation: CancellationException) {
+                throw cancellation
+            } catch (error: Exception) {
+                // The shown ones stay.
+            }
+        }
+    }
+
+    private suspend fun fetchProfiles(): List<ProfileFields> {
+        val data = OtterApi.client.query(ProfilesQuery()).execute().dataOrThrow()
+        return data.profiles.map { profile -> profile.profileFields }
+    }
+
+    private fun firstScreen(): GateScreen {
+        if (PhoneSetup.offered) {
+            return GateScreen.Pick
+        }
+        return GateScreen.PhoneSetup
+    }
+
     fun backToPicker() {
+        // Leaving the setup any way counts as an answer; Settings still offers it.
+        PhoneSetup.markOffered()
         screen = GateScreen.Pick
         loadProfiles()
     }

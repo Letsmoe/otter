@@ -22,27 +22,17 @@ func Require(isRequired func() bool) {
 	required = isRequired
 }
 
-// guardedResolver looks up names for guarded connections; its DNS queries
-// are vetted like the connections, so a lookup can't reveal a site either.
-var guardedResolver = &net.Resolver{
-	PreferGo: true,
-	Dial: func(ctx context.Context, network, address string) (net.Conn, error) {
-		return netdns.Dial(ctx, network, address, controlSocket)
-	},
-}
-
 // DialContext connects like net.Dialer, but while the VPN is required only
 // through it. Each socket's route is checked right before it connects, so no
 // packet leaves when the VPN is gone; the connected socket is checked again.
-// Use it for everything that talks to streaming sites.
+// With an active relay the connection leaves from the other device instead,
+// never from this one. Use it for everything that talks to streaming sites.
 func DialContext(ctx context.Context, network, address string) (net.Conn, error) {
-	dialer := &net.Dialer{
-		Timeout:        30 * time.Second,
-		KeepAlive:      30 * time.Second,
-		ControlContext: controlSocket,
-		Resolver:       guardedResolver,
+	relay := activeRelay()
+	if relay != nil && !isLoopbackHost(address) {
+		return relay.DialContext(ctx, network, address, required())
 	}
-	connection, err := dialer.DialContext(ctx, network, address)
+	connection, err := dialVetted(ctx, network, address, controlSocket, controlSocket)
 	if err != nil {
 		return nil, err
 	}
@@ -51,6 +41,24 @@ func DialContext(ctx context.Context, network, address string) (net.Conn, error)
 		return nil, err
 	}
 	return connection, nil
+}
+
+// dialVetted connects with control checking the socket and controlLookup the
+// DNS queries for its name, so a lookup can't reveal a site either.
+func dialVetted(ctx context.Context, network, address string, control, controlLookup netdns.Control) (net.Conn, error) {
+	resolver := &net.Resolver{
+		PreferGo: true,
+		Dial: func(ctx context.Context, network, address string) (net.Conn, error) {
+			return netdns.Dial(ctx, network, address, controlLookup)
+		},
+	}
+	dialer := &net.Dialer{
+		Timeout:        30 * time.Second,
+		KeepAlive:      30 * time.Second,
+		ControlContext: control,
+		Resolver:       resolver,
+	}
+	return dialer.DialContext(ctx, network, address)
 }
 
 // controlSocket runs after a socket is made and before it connects.
@@ -80,6 +88,10 @@ func checkConnected(connection net.Conn) error {
 	if !required() {
 		return nil
 	}
+	return checkLeavesThroughVPN(connection)
+}
+
+func checkLeavesThroughVPN(connection net.Conn) error {
 	remote, err := netip.ParseAddrPort(connection.RemoteAddr().String())
 	if err == nil && remote.Addr().Unmap().IsLoopback() {
 		return nil

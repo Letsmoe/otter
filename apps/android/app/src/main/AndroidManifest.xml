@@ -7,6 +7,9 @@
     <!-- CastKeepAliveService keeps the backend serving the TV while the phone is locked. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <!-- TelevisionStreamService keeps the backend ready for paired TVs, also after a restart of the phone. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <!-- SSDP discovery of DLNA TVs. -->
@@ -40,6 +43,18 @@
             android:name=".cast.CastKeepAliveService"
             android:exported="false"
             android:foregroundServiceType="mediaPlayback" />
+        <service
+            android:name=".televisions.TelevisionStreamService"
+            android:exported="false"
+            android:foregroundServiceType="connectedDevice" />
+        <receiver
+            android:name=".televisions.TelevisionStartReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -65,6 +80,8 @@
                 <data android:pathPrefix="/movie/" />
                 <data android:pathPrefix="/tv/" />
                 <data android:pathPrefix="/together/" />
+                <!-- The QR code of a TV that wants to stream through this phone. -->
+                <data android:pathPrefix="/pair/" />
                 <!-- Neoworks sign-in returns here (state app.<nonce>). -->
                 <data android:pathPrefix="/auth/" />
             </intent-filter>
