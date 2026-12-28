@@ -23,10 +23,10 @@ import com.letsmoe.otter.tv.theme.TvType
 import com.letsmoe.otter.tv.ui.components.FullBleedBackdrop
 import com.letsmoe.otter.tv.ui.components.TitleExtras
 import com.letsmoe.otter.tv.ui.components.TitleName
-import com.letsmoe.otter.tv.ui.components.creditLine
 import com.letsmoe.otter.tv.ui.components.lengthLabel
 import com.letsmoe.otter.tv.ui.components.ratingLabel
 import com.letsmoe.otter.tv.ui.components.rememberTitleExtras
+import com.letsmoe.otter.tv.ui.components.starringLine
 import com.letsmoe.otter.ui.media.RailItem
 
 /** A title the home hero shows: the featured one or one of the trending titles after it. */
@@ -44,7 +44,7 @@ fun HeroBackdrop(hero: HeroTitle?, modifier: Modifier = Modifier) {
 
 /**
  * The hero title's logo (or name), its label like "Recently Added", the facts line (year, rating,
- * runtime or seasons, genres) and who's in it; the description when the credits aren't known.
+ * runtime or seasons, genres), the description and who's in it.
  */
 @Composable
 fun HeroInfo(hero: HeroTitle?, modifier: Modifier = Modifier) {
@@ -69,40 +69,29 @@ fun HeroInfo(hero: HeroTitle?, modifier: Modifier = Modifier) {
             HeroLabel(hero.item)
             Text(heroDetails(hero, extras), fontSize = TvType.detail, fontWeight = FontWeight.SemiBold, color = TvColors.secondaryContent, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
-        HeroBlurb(heroBlurbOf(extras))
+        HeroText(extras?.overview, Color.White.copy(alpha = 0.85f), OVERVIEW_MAX_LINES)
+        HeroText(extras?.starringLine(), Color.White.copy(alpha = 0.65f), maxLines = 1)
     }
 }
 
-private val HERO_INFO_WIDTH = 400.dp
+private val HERO_INFO_WIDTH = 430.dp
 private val HERO_LOGO_MAX_WIDTH = 300.dp
 private val HERO_LOGO_MAX_HEIGHT = 96.dp
-private const val BLURB_MAX_LINES = 2
+private const val OVERVIEW_MAX_LINES = 3
 
 @Composable
-private fun HeroBlurb(text: String?) {
-    if (text == null) {
+private fun HeroText(text: String?, color: Color, maxLines: Int) {
+    if (text.isNullOrBlank()) {
         return
     }
     Text(
         text,
         fontSize = TvType.detail,
         lineHeight = 17.sp,
-        color = Color.White.copy(alpha = 0.85f),
-        maxLines = BLURB_MAX_LINES,
+        color = color,
+        maxLines = maxLines,
         overflow = TextOverflow.Ellipsis,
     )
-}
-
-// Who's in it reads at a glance from the sofa; the description is the fallback.
-private fun heroBlurbOf(extras: TitleExtras?): String? {
-    if (extras == null) {
-        return null
-    }
-    val credits = extras.creditLine()
-    if (credits != null) {
-        return credits
-    }
-    return extras.overview
 }
 
 @Composable

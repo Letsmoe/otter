@@ -35,9 +35,11 @@ fun FullBleedBackdrop(imageUrl: String?, modifier: Modifier = Modifier) {
 }
 
 private val leftShade = Brush.horizontalGradient(
-    0f to Color.Black.copy(alpha = 0.85f),
-    0.3f to Color.Black.copy(alpha = 0.55f),
-    0.6f to Color.Transparent,
+    0f to Color.Black.copy(alpha = 0.88f),
+    0.3f to Color.Black.copy(alpha = 0.74f),
+    // The text ends about halfway across.
+    0.5f to Color.Black.copy(alpha = 0.5f),
+    0.75f to Color.Transparent,
 )
 
 private val bottomShade = Brush.verticalGradient(

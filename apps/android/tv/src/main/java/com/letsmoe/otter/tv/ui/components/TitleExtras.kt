@@ -25,24 +25,16 @@ data class TitleExtras(
     val seasonCount: Int = 0,
     val voteAverage: Double = 0.0,
     val starring: List<String> = emptyList(),
-    val directors: List<String> = emptyList(),
 )
 
 private const val STARRING_COUNT = 3
 
-/** "Cillian Murphy, Emily Blunt, Matt Damon. Directed by Christopher Nolan."; null without credits. */
-fun TitleExtras.creditLine(): String? {
-    val sentences = mutableListOf<String>()
-    if (starring.isNotEmpty()) {
-        sentences.add(starring.joinToString(", ") + ".")
-    }
-    if (directors.isNotEmpty()) {
-        sentences.add("Directed by " + directors.joinToString(", ") + ".")
-    }
-    if (sentences.isEmpty()) {
+/** "With Cillian Murphy, Emily Blunt, Matt Damon"; null without a known cast. */
+fun TitleExtras.starringLine(): String? {
+    if (starring.isEmpty()) {
         return null
     }
-    return sentences.joinToString(" ")
+    return "With " + starring.joinToString(", ")
 }
 
 /** "1h 57m" for a movie, "3 Seasons" for a series; null while unknown. */
@@ -122,7 +114,6 @@ object TitleExtrasCache {
             seasonCount = title.seasonCount,
             voteAverage = title.voteAverage,
             starring = starringOf(title),
-            directors = directorsOf(title),
         )
     }
 }
@@ -133,13 +124,6 @@ private fun starringOf(title: SpotlightTitleQuery.Title): List<String> {
         .sortedBy { credit -> credit.order }
         .take(STARRING_COUNT)
         .map { credit -> credit.person.name }
-}
-
-private fun directorsOf(title: SpotlightTitleQuery.Title): List<String> {
-    return title.credits
-        .filter { credit -> credit.role == "crew" && credit.job == "Director" }
-        .map { credit -> credit.person.name }
-        .distinct()
 }
 
 private fun nonBlank(text: String?): String? {
